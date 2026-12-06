@@ -1,0 +1,32 @@
+using System;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+using Flarial.Runtime.Services;
+
+namespace Flarial.Runtime.Core;
+
+partial class FlarialClient
+{
+    const string UserAgent = "Samsung Smart Fridge";
+    static string AnalyticsUri => $"{ServerEndpoints.ApiBaseUrl}/api/v2/service/launcher/events/launch";
+
+    static readonly string s_identifier;
+
+    static async Task PostAnalyticsAsync()
+    {
+        if (!ServerEndpoints.AnalyticsEnabled) return;
+        var timestamp = $"{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+        var json = $"{{\"timestamp\":\"{timestamp}\",\"installId\":\"{s_identifier}\"}}";
+
+        using StringContent content = new(json, Encoding.UTF8, "application/json");
+        using HttpRequestMessage request = new(HttpMethod.Post, AnalyticsUri) { Content = content };
+
+        request.Headers.Add("User-Agent", ServerEndpoints.CustomUserAgent);
+        request.Headers.Add("X-Flarial.Timestamp", timestamp);
+        request.Headers.Add("X-Flarial-InstallId", s_identifier);
+        request.Headers.Add("X-Flarial-Nonce", $"{Guid.NewGuid():N}");
+
+        using (await HttpService.SendAsync(request)) { }
+    }
+}

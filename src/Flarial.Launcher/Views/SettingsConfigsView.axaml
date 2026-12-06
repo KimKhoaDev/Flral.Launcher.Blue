@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
+             mc:Ignorable="d"
+             Width="555" Height="470"
+             x:Class="Flarial.Launcher.Views.SettingsConfigsView"
+             x:DataType="vm:SettingsConfigsViewModel"
+             Background="{StaticResource BackgroundColor}"
+             BorderThickness="{StaticResource ButtonBorderThickness}"
+             BorderBrush="{StaticResource BackgroundBorderColor}"
+             CornerRadius="20">
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Clip>
+        <RectangleGeometry Rect="0,0,555,470"/>
+    </UserControl.Clip>
+    <ScrollViewer>
+        <VisualLayerManager>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="20" Spacing="8" Background="Transparent">
+                    <Grid HorizontalAlignment="Left">
+                        <TextBlock Margin="0,0,0,5" Text="Custom Servers" FontSize="22" FontWeight="SemiBold"/>
+                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
+                    </Grid>
+
+                    <TextBlock Text="CDN Server URL" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="https://cdn.flarial.xyz" Text="{Binding CdnServerUrl, Mode=TwoWay}"/>
+
+                    <TextBlock Text="API Server URL" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="https://api.flarial.xyz" Text="{Binding ApiServerUrl, Mode=TwoWay}"/>
+
+                    <TextBlock Text="Game Links Mirror URL" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="https://cdn.jsdelivr.net/..." Text="{Binding DownloadLinksUrl, Mode=TwoWay}"/>
+
+                    <TextBlock Text="Custom User-Agent" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="Samsung Smart Fridge" Text="{Binding CustomUserAgent, Mode=TwoWay}"/>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,4,0,4">
+                        <Button Grid.Column="0" Classes="GenericButton" CornerRadius="7.5" Content="Test Connection" FontSize="14" Command="{Binding TestConnection}" Margin="0,0,8,0"/>
+                        <Button Grid.Column="1" Classes="GenericButton" CornerRadius="7.5" Content="Reset Defaults" FontSize="14" Command="{Binding ResetServers}" Margin="0,0,10,0"/>
+                        <TextBlock Grid.Column="2" Text="{Binding ActionStatus}" VerticalAlignment="Center" FontSize="14" Opacity="0.85"/>
+                    </Grid>
+
+                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
+                        <TextBlock Margin="0,0,0,5" Text="Profile &amp; Appearance" FontSize="22" FontWeight="SemiBold"/>
+                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
+                    </Grid>
+
+                    <TextBlock Text="Custom Display Name" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="Player" Text="{Binding CustomUsername, Mode=TwoWay}"/>
+
+                    <TextBlock Text="Custom Account Badge" FontSize="14" Opacity="0.8"/>
+                    <TextBox PlaceholderText="Flarial+" Text="{Binding CustomBadgeText, Mode=TwoWay}"/>
+
+                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
+                        <TextBlock Margin="0,0,0,5" Text="Smart Launch &amp; Privacy" FontSize="22" FontWeight="SemiBold"/>
+                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Show Promotions Banner" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding PromotionsEnabled, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Send Launcher Analytics" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Auto-Close Launcher on Launch" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding AutoCloseOnLaunch, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Minimize Launcher on Launch" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding MinimizeOnLaunch, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Skip Beta/Alpha Warning Dialog" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding SkipBetaConfirmation, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Bypass Game Version Check" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding BypassVersionCheck, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="Offline Mode (Skip Client Updates)" VerticalAlignment="Center"/>
+                        <ToggleButton IsChecked="{Binding SkipClientUpdates, Mode=TwoWay}"/>
+                    </Grid>
+
+                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
+                        <TextBlock Margin="0,0,0,5" Text="Tools &amp; Maintenance" FontSize="22" FontWeight="SemiBold"/>
+                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
+                    </Grid>
+
+                    <UniformGrid Rows="2" Columns="2" ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,10">
+                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Check Updates" FontSize="14" Command="{Binding CheckUpdates}"/>
+                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Clear DLL Cache" FontSize="14" Command="{Binding ClearCache}"/>
+                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Open Config JSON" FontSize="14" Command="{Binding OpenConfigFile}"/>
+                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Copy Diagnostics" FontSize="14" Command="{Binding CopyDiagnostics}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </spotlightDecorator:SpotlightDecorator>
+        </VisualLayerManager>
+    </ScrollViewer>
+</UserControl>
