@@ -103,10 +103,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
 
         _ = Task.Run(() =>
         {
-            var items = new VersionItemViewModel[VersionRegistry.Count];
-            var index = 0;
+            List<VersionItemViewModel> items = [];
             foreach (var version in VersionRegistry)
-                items[index++] = new(this, version);
+                items.Add(new(this, version));
 
             Dispatcher.UIThread.Post(() =>
             {
