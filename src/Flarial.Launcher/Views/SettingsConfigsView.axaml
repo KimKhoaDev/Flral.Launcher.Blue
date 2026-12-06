@@ -15,124 +15,192 @@
     <UserControl.Styles>
         <Style Selector="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontSize" Value="15"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style Selector="Border.SectionCard">
+            <Setter Property="Background" Value="#181314"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BackgroundBorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="14"/>
         </Style>
     </UserControl.Styles>
     <UserControl.Clip>
         <RectangleGeometry Rect="0,0,555,470"/>
     </UserControl.Clip>
-    <ScrollViewer>
-        <VisualLayerManager>
-            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
-                <StackPanel Margin="20" Spacing="8" Background="Transparent">
-                    <Grid HorizontalAlignment="Left">
-                        <TextBlock Margin="0,0,0,5" Text="Custom Servers" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
 
-                    <TextBlock Text="CDN Server URL" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="https://cdn.flarial.xyz" Text="{Binding CdnServerUrl, Mode=TwoWay}"/>
-
-                    <TextBlock Text="API Server URL" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="https://api.flarial.xyz" Text="{Binding ApiServerUrl, Mode=TwoWay}"/>
-
-                    <TextBlock Text="Game Links Mirror URL" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="https://cdn.jsdelivr.net/..." Text="{Binding DownloadLinksUrl, Mode=TwoWay}"/>
-
-                    <TextBlock Text="Custom User-Agent" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="Samsung Smart Fridge" Text="{Binding CustomUserAgent, Mode=TwoWay}"/>
-
-                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,4,0,4">
-                        <Button Grid.Column="0" Classes="GenericButton" CornerRadius="7.5" Content="Test Connection" FontSize="14" Command="{Binding TestConnection}" Margin="0,0,8,0"/>
-                        <Button Grid.Column="1" Classes="GenericButton" CornerRadius="7.5" Content="Reset Defaults" FontSize="14" Command="{Binding ResetServers}" Margin="0,0,10,0"/>
-                        <TextBlock Grid.Column="2" Text="{Binding ActionStatus}" VerticalAlignment="Center" FontSize="14" Opacity="0.85"/>
-                    </Grid>
-
-                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
-                        <TextBlock Margin="0,0,0,5" Text="Profile &amp; Appearance" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
-
-                    <TextBlock Text="Custom Display Name" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="Player" Text="{Binding CustomUsername, Mode=TwoWay}"/>
-
-                    <TextBlock Text="Custom Account Badge" FontSize="14" Opacity="0.8"/>
-                    <TextBox PlaceholderText="Flarial+" Text="{Binding CustomBadgeText, Mode=TwoWay}"/>
-
-                    <Grid>
-                        <TextBlock Text="Always On Top" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <TextBlock Text="Window Opacity" FontSize="14" Opacity="0.8"/>
-                    <Slider Minimum="0.5" Maximum="1.0" Value="{Binding WindowOpacity, Mode=TwoWay}"/>
-
-                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
-                        <TextBlock Margin="0,0,0,5" Text="Smart Launch &amp; Privacy" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Show Promotions Banner" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding PromotionsEnabled, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Send Launcher Analytics" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Auto-Close Launcher on Launch" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding AutoCloseOnLaunch, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Minimize Launcher on Launch" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding MinimizeOnLaunch, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Skip Beta/Alpha Warning Dialog" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding SkipBetaConfirmation, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Bypass Game Version Check" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding BypassVersionCheck, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Offline Mode (Skip Client Updates)" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding SkipClientUpdates, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Fallback to Release if Beta/Alpha Fails" VerticalAlignment="Center"/>
-                        <ToggleButton IsChecked="{Binding FallbackToRelease, Mode=TwoWay}"/>
-                    </Grid>
-
-                    <TextBlock Text="Launch Delay (Seconds)" FontSize="14" Opacity="0.8"/>
-                    <Slider Minimum="0" Maximum="15" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding LaunchDelaySeconds, Mode=TwoWay}"/>
-
-                    <Grid HorizontalAlignment="Left" Margin="0,6,0,0">
-                        <TextBlock Margin="0,0,0,5" Text="Tools &amp; Maintenance" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
-
-                    <UniformGrid Rows="4" Columns="2" ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,10">
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Check Updates" FontSize="14" Command="{Binding CheckUpdates}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Clear DLL Cache" FontSize="14" Command="{Binding ClearCache}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Open Config JSON" FontSize="14" Command="{Binding OpenConfigFile}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Copy Diagnostics" FontSize="14" Command="{Binding CopyDiagnostics}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Launch Vanilla MC" FontSize="14" Command="{Binding LaunchVanilla}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Open MC Data" FontSize="14" Command="{Binding OpenMinecraftData}"/>
-                        <Button Classes="GenericButton" CornerRadius="7.5" Content="Reset All Tweaks" FontSize="14" Command="{Binding ResetAll}"/>
-                    </UniformGrid>
+    <Grid RowDefinitions="Auto,*">
+        <!-- Sticky Top Status & Quick Action Bar -->
+        <Border Grid.Row="0"
+                Margin="16,16,16,8"
+                Padding="12,8"
+                Background="#181314"
+                BorderBrush="{StaticResource BackgroundBorderColor}"
+                BorderThickness="1"
+                CornerRadius="12">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Width="8" Height="8" CornerRadius="4" Background="#FF2438" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ActionStatus}" FontSize="13" Opacity="0.9" VerticalAlignment="Center"/>
                 </StackPanel>
-            </spotlightDecorator:SpotlightDecorator>
-        </VisualLayerManager>
-    </ScrollViewer>
+                <Button Grid.Column="1" Classes="GenericButton" CornerRadius="7.5" Content="Test Server" FontSize="13" Padding="10,5" Command="{Binding TestConnection}" Margin="0,0,6,0"/>
+                <Button Grid.Column="2" Classes="GenericButton" CornerRadius="7.5" Content="Reset Servers" FontSize="13" Padding="10,5" Command="{Binding ResetServers}"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <VisualLayerManager>
+                <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                    <StackPanel Margin="16,4,16,16" Spacing="12" Background="Transparent">
+
+                        <!-- Card 1: Custom Servers -->
+                        <Border Classes="SectionCard">
+                            <StackPanel Spacing="10">
+                                <Grid HorizontalAlignment="Left">
+                                    <TextBlock Margin="0,0,0,5" Text="Custom Servers" FontSize="19" FontWeight="SemiBold"/>
+                                    <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,10,*">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="FieldLabel" Text="CDN Server URL"/>
+                                        <TextBox PlaceholderText="https://cdn.flarial.xyz" Text="{Binding CdnServerUrl, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="FieldLabel" Text="API Server URL"/>
+                                        <TextBox PlaceholderText="https://api.flarial.xyz" Text="{Binding ApiServerUrl, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,10,*">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="FieldLabel" Text="Game Links Mirror"/>
+                                        <TextBox PlaceholderText="https://cdn.jsdelivr.net/..." Text="{Binding DownloadLinksUrl, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="FieldLabel" Text="Custom User-Agent"/>
+                                        <TextBox PlaceholderText="Samsung Smart Fridge" Text="{Binding CustomUserAgent, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Card 2: Profile & Window -->
+                        <Border Classes="SectionCard">
+                            <StackPanel Spacing="10">
+                                <Grid HorizontalAlignment="Left">
+                                    <TextBlock Margin="0,0,0,5" Text="Profile &amp; Window" FontSize="19" FontWeight="SemiBold"/>
+                                    <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,10,*">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="FieldLabel" Text="Display Name"/>
+                                        <TextBox PlaceholderText="Player" Text="{Binding CustomUsername, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="FieldLabel" Text="Account Badge"/>
+                                        <TextBox PlaceholderText="Flarial+" Text="{Binding CustomBadgeText, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid>
+                                    <TextBlock Text="Always On Top" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
+                                </Grid>
+
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="FieldLabel" Text="Window Opacity"/>
+                                        <TextBlock Grid.Column="1" Classes="FieldLabel" Text="{Binding WindowOpacity, StringFormat={}{0:P0}}"/>
+                                    </Grid>
+                                    <Slider Minimum="0.5" Maximum="1.0" Value="{Binding WindowOpacity, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Card 3: Launch & Privacy -->
+                        <Border Classes="SectionCard">
+                            <StackPanel Spacing="8">
+                                <Grid HorizontalAlignment="Left">
+                                    <TextBlock Margin="0,0,0,5" Text="Launch &amp; Privacy" FontSize="19" FontWeight="SemiBold"/>
+                                    <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3"/>
+                                </Grid>
+
+                                <Grid>
+                                    <TextBlock Text="Show Promotions Banner" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding PromotionsEnabled, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Send Launcher Analytics" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Auto-Close on Launch" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding AutoCloseOnLaunch, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Minimize on Launch" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding MinimizeOnLaunch, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Skip Beta/Alpha Warning" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding SkipBetaConfirmation, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Bypass Version Support Check" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding BypassVersionCheck, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Offline Mode (Skip Client Updates)" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding SkipClientUpdates, Mode=TwoWay}"/>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Fallback to Release on Failure" VerticalAlignment="Center"/>
+                                    <ToggleButton IsChecked="{Binding FallbackToRelease, Mode=TwoWay}"/>
+                                </Grid>
+
+                                <StackPanel Spacing="2" Margin="0,2,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="FieldLabel" Text="Launch Delay"/>
+                                        <TextBlock Grid.Column="1" Classes="FieldLabel" Text="{Binding LaunchDelaySeconds, StringFormat={}{0}s}"/>
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="15" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding LaunchDelaySeconds, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Card 4: Tools & Maintenance -->
+                        <Border Classes="SectionCard">
+                            <StackPanel Spacing="10">
+                                <Grid HorizontalAlignment="Left">
+                                    <TextBlock Margin="0,0,0,5" Text="Tools &amp; Maintenance" FontSize="19" FontWeight="SemiBold"/>
+                                    <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3"/>
+                                </Grid>
+
+                                <UniformGrid Rows="3" Columns="2" ColumnSpacing="8" RowSpacing="8">
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Check Updates" FontSize="14" Command="{Binding CheckUpdates}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Clear DLL Cache" FontSize="14" Command="{Binding ClearCache}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Open Config JSON" FontSize="14" Command="{Binding OpenConfigFile}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Copy Diagnostics" FontSize="14" Command="{Binding CopyDiagnostics}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Launch Vanilla MC" FontSize="14" Command="{Binding LaunchVanilla}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" Content="Open MC Data" FontSize="14" Command="{Binding OpenMinecraftData}"/>
+                                </UniformGrid>
+
+                                <Button Classes="GenericButton" CornerRadius="7.5" Content="Reset All Tweaks" FontSize="14" Command="{Binding ResetAll}"/>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </spotlightDecorator:SpotlightDecorator>
+            </VisualLayerManager>
+        </ScrollViewer>
+    </Grid>
 </UserControl>
