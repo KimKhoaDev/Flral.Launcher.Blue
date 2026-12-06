@@ -80,14 +80,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
 
     public async void OnLoaded()
     {
-        if (!await FlarialLauncher.CanConnectAsync())
+        var connectTask = FlarialLauncher.CanConnectAsync();
+        var updateTask = FlarialLauncher.CheckForUpdatesAsync();
+        var registryTask = VersionRegistry.GetAsync();
+
+        if (!await connectTask)
         {
             await ConnectionFailureDialog._.ShowAsync();
             Environment.Exit(1);
             return;
         }
 
-        if (await FlarialLauncher.CheckForUpdatesAsync() && (_settings.AutomaticUpdates || await LauncherUpdateAvailableDialog._.ShowAsync()))
+        if (await updateTask && (_settings.AutomaticUpdates || await LauncherUpdateAvailableDialog._.ShowAsync()))
         {
             HomeViewModel.LauncherStatus = "Downloading launcher update...";
             await FlarialLauncher.UpdateAsync(this);
@@ -95,13 +99,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         }
 
         var loginWithAccountTask = LoginWithAccountAsync();
-        VersionRegistry = await VersionRegistry.GetAsync();
+        VersionRegistry = await registryTask;
 
         _ = Task.Run(() =>
         {
-            foreach (var version in VersionRegistry) Dispatcher.UIThread.Post(() =>
+            var items = new VersionItemViewModel[VersionRegistry.Count];
+            var index = 0;
+            foreach (var version in VersionRegistry)
+                items[index++] = new(this, version);
+
+            Dispatcher.UIThread.Post(() =>
             {
-                SettingsViewModel.SettingsVersionsViewModel.Versions.Add(new(this, version));
+                SettingsViewModel.SettingsVersionsViewModel.Versions.AddRange(items);
             }, DispatcherPriority.Background);
         });
 

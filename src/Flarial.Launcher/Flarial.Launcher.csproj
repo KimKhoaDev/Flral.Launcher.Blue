@@ -46,6 +46,10 @@
 
         <PublishReadyToRun>true</PublishReadyToRun>
         <PublishReadyToRunComposite>true</PublishReadyToRunComposite>
+        <TieredCompilation>true</TieredCompilation>
+        <TieredPGO>true</TieredPGO>
+        <ServerGarbageCollection>false</ServerGarbageCollection>
+        <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
 
         <EnableMsixTooling>true</EnableMsixTooling>
         <UseSdkBuildToolsPackage>true</UseSdkBuildToolsPackage>

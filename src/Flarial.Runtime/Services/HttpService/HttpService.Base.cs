@@ -6,10 +6,15 @@ namespace Flarial.Runtime.Services;
 
 static partial class HttpService
 {
-    static readonly HttpClient s_client = new(new HttpClientHandler
+    static readonly HttpClient s_client = new(new SocketsHttpHandler
     {
-        AutomaticDecompression = DecompressionMethods.All
+        AutomaticDecompression = DecompressionMethods.All,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(1),
+        MaxConnectionsPerServer = 16,
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
     }, true);
 
-    static readonly int s_length = Environment.SystemPageSize;
+    const int s_length = 65536;
 }
