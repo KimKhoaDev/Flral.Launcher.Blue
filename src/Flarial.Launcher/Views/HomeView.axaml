@@ -8,7 +8,7 @@
              mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
              x:Class="Flarial.Launcher.Views.HomeView"
              x:DataType="vm:HomeViewModel"
-             Classes="Page"
+             Classes="Page" Foreground="White"
              Initialized="OnInitialized">
     <Grid RowDefinitions="226,10,Auto,10,*,10,Auto">
 

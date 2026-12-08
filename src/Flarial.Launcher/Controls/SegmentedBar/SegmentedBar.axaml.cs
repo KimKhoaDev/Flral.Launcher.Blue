@@ -75,7 +75,8 @@ public partial class SegmentedBar : UserControl
         }
         else if (change.Property == SelectedIndexProperty)
         {
-            var list = Items.Cast<object>().ToList();
+            // Items can be null while the bar is detached and its DataContext is being cleared.
+            var list = Items?.Cast<object>().ToList() ?? [];
             if (SelectedIndex >= 0 && SelectedIndex < list.Count)
             {
                 SelectedItem = list[SelectedIndex];
@@ -109,8 +110,8 @@ public partial class SegmentedBar : UserControl
     
     private void UpdateVisuals()
     {
-        var list = Items.Cast<object>().ToList();
-        if (list.Count == 0) return;
+        var list = Items?.Cast<object>().ToList();
+        if (list is not { Count: > 0 }) return;
 
         var indicator = this.FindControl<Border>("SelectionIndicator");
         var container = this.FindControl<ItemsControl>("ItemsContainer");

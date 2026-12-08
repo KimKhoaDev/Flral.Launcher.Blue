@@ -15,12 +15,6 @@
         <DataTemplate DataType="{x:Type vm:NotificationAreaViewModel}"><views:NotificationAreaView/></DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:VersionItemViewModel}"><views:VersionItemView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsGeneralViewModel}"><views:SettingsGeneralView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsVersionsViewModel}"><views:SettingsVersionsView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsLaunchViewModel}"><views:SettingsLaunchView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsAppearanceViewModel}"><views:SettingsAppearanceView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsNetworkViewModel}"><views:SettingsNetworkView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsToolsViewModel}"><views:SettingsToolsView/></DataTemplate>
     </Application.DataTemplates>
 
     <Application.Resources>

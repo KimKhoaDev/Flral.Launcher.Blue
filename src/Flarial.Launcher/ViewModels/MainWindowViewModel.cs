@@ -27,12 +27,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public ViewModelBase CurrentPage
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = null!;
-
     public PageTransitions CurrentPageId
     {
         get;
@@ -50,6 +44,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = string.Empty;
+
+    public bool IsHomePage => CurrentPageId is PageTransitions.HomePage;
+    public bool IsVersionsPage => CurrentPageId is PageTransitions.VersionsPage;
+    public bool IsGeneralPage => CurrentPageId is PageTransitions.GeneralPage;
+    public bool IsLaunchPage => CurrentPageId is PageTransitions.LaunchPage;
+    public bool IsAppearancePage => CurrentPageId is PageTransitions.AppearancePage;
+    public bool IsNetworkPage => CurrentPageId is PageTransitions.NetworkPage;
+    public bool IsToolsPage => CurrentPageId is PageTransitions.ToolsPage;
 
     public string LauncherVersion { get; } = $"v2 ~ {FlarialLauncher.Version}";
 
@@ -90,17 +92,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
     {
         CurrentPageId = page;
 
-        ViewModelBase target = page switch
-        {
-            PageTransitions.VersionsPage => SettingsViewModel.SettingsVersionsViewModel,
-            PageTransitions.GeneralPage => SettingsViewModel.SettingsGeneralViewModel,
-            PageTransitions.LaunchPage => SettingsViewModel.SettingsLaunchViewModel,
-            PageTransitions.AppearancePage => SettingsViewModel.SettingsAppearanceViewModel,
-            PageTransitions.NetworkPage => SettingsViewModel.SettingsNetworkViewModel,
-            PageTransitions.ToolsPage => SettingsViewModel.SettingsToolsViewModel,
-            _ => HomeViewModel,
-        };
-
         (CurrentTitle, CurrentSubtitle) = page switch
         {
             PageTransitions.VersionsPage => ("Versions", "Install and manage Minecraft versions"),
@@ -112,7 +103,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
             _ => ("Play", "Launch Flarial Client"),
         };
 
-        CurrentPage = target;
+        // Pages are created once and only shown or hidden, so no page is torn down while it is still bound.
+        this.RaisePropertyChanged(nameof(IsHomePage));
+        this.RaisePropertyChanged(nameof(IsVersionsPage));
+        this.RaisePropertyChanged(nameof(IsGeneralPage));
+        this.RaisePropertyChanged(nameof(IsLaunchPage));
+        this.RaisePropertyChanged(nameof(IsAppearancePage));
+        this.RaisePropertyChanged(nameof(IsNetworkPage));
+        this.RaisePropertyChanged(nameof(IsToolsPage));
 
         if (page is PageTransitions.HomePage) HomeViewModel.Refresh();
         else if (page is PageTransitions.VersionsPage) SettingsViewModel.SettingsVersionsViewModel.RefreshFilter();

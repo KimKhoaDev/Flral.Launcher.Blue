@@ -1,9 +1,9 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Scoped to page roots (Classes="Page") so dialogs and other views keep their own text colors. -->
-    <Style Selector="UserControl.Page TextBlock">
+    <!-- Type selectors match the exact type only, so page roots (HomeView, Settings*View) are matched by class alone.
+         Scoped to Classes="Page" so dialogs and other views keep their own text colors. -->
+    <Style Selector=".Page TextBlock">
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="Background" Value="Transparent"/>
     </Style>
 
     <Style Selector="Border.Card">
@@ -15,12 +15,14 @@
     </Style>
 
     <Style Selector="TextBlock.CardTitle">
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontSize" Value="18"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
 
     <Style Selector="TextBlock.FieldLabel">
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Opacity" Value="0.72"/>
         <Setter Property="Margin" Value="0,0,0,3"/>
@@ -28,12 +30,14 @@
     </Style>
 
     <Style Selector="TextBlock.StatValue">
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
 
     <Style Selector="TextBlock.Hint">
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Opacity" Value="0.6"/>
         <Setter Property="TextWrapping" Value="Wrap"/>

@@ -8,7 +8,7 @@
              mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
              x:Class="Flarial.Launcher.Views.SettingsVersionsView"
              x:DataType="vm:SettingsVersionsViewModel"
-             Classes="Page">
+             Classes="Page" Foreground="White">
     <Grid RowDefinitions="Auto,10,*">
         <Border Grid.Row="0" Classes="Card" Padding="12">
             <Grid ColumnDefinitions="*,Auto">

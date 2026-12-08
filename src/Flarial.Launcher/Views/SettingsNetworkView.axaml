@@ -9,7 +9,7 @@
              mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
              x:Class="Flarial.Launcher.Views.SettingsNetworkView"
              x:DataType="vm:SettingsNetworkViewModel"
-             Classes="Page">
+             Classes="Page" Foreground="White">
     <ScrollViewer>
         <VisualLayerManager>
             <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
