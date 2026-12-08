@@ -51,6 +51,16 @@ public sealed class AppSettings
 
     public bool FallbackToRelease { get; set; } = true;
 
+    public bool ShowBackgroundArt { get; set; } = true;
+
+    public bool ShowToasts { get; set; } = true;
+
+    public int LaunchCount { get; set; } = 0;
+
+    public long LastLaunchUnixSeconds { get; set; } = 0;
+
+    public string LastLaunchBuild { get; set; } = string.Empty;
+
     internal void ApplyServerEndpoints() =>
         ServerEndpoints.Apply(CdnServerUrl, ApiServerUrl, DownloadLinksUrl, PromotionsEnabled, AnalyticsEnabled, CustomUserAgent);
 

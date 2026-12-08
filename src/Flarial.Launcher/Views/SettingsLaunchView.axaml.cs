@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace Flarial.Launcher.Views;
 
-public sealed partial class SettingsConfigsView : UserControl
+public sealed partial class SettingsLaunchView : UserControl
 {
-    public SettingsConfigsView()
+    public SettingsLaunchView()
     {
         InitializeComponent();
     }

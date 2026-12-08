@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:rows="clr-namespace:Flarial.Launcher.Controls.SettingRow"
+             xmlns:segmentedBar="clr-namespace:Flarial.Launcher.Controls.SegmentedBar"
+             xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
+             x:Class="Flarial.Launcher.Views.SettingsAppearanceView"
+             x:DataType="vm:SettingsAppearanceViewModel"
+             Classes="Page">
+    <ScrollViewer>
+        <VisualLayerManager>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Look and feel"/>
+                            <rows:SettingRow Title="Effects and animations" Description="Page fades and the hover spotlight. Turn off on low-end hardware.">
+                                <ToggleButton IsChecked="{Binding EffectsEnabled, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Background artwork" Description="Show the artwork behind the launch button.">
+                                <ToggleButton IsChecked="{Binding ShowBackgroundArt, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Promotions banner" Description="Show promotional banners on the Play page.">
+                                <ToggleButton IsChecked="{Binding PromotionsEnabled, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Window"/>
+                            <rows:SettingRow Title="Always on top" Description="Keep the launcher above other windows.">
+                                <ToggleButton IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Window opacity" Description="Between 50% and 100%.">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button Classes="GenericButton Stepper" CornerRadius="7.5" Content="-" Command="{Binding DecreaseOpacity}"/>
+                                    <TextBlock Width="46" TextAlignment="Center" VerticalAlignment="Center" FontSize="15" Foreground="White" Text="{Binding WindowOpacityText}"/>
+                                    <Button Classes="GenericButton Stepper" CornerRadius="7.5" Content="+" Command="{Binding IncreaseOpacity}"/>
+                                </StackPanel>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Notifications"/>
+                            <rows:SettingRow Title="In-app notifications" Description="Pop-ups for actions such as copying diagnostics or clearing the cache.">
+                                <ToggleButton IsChecked="{Binding ShowToasts, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </spotlightDecorator:SpotlightDecorator>
+        </VisualLayerManager>
+    </ScrollViewer>
+</UserControl>

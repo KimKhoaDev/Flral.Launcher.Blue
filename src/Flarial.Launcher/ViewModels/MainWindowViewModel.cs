@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,10 +7,12 @@ using Avalonia.Threading;
 using Flarial.Launcher.Dialogs.Metadata;
 using Flarial.Launcher.Management;
 using Flarial.Launcher.Models;
+using Flarial.Launcher.Types;
 using Flarial.Runtime.Core;
 using Flarial.Runtime.Game;
 using Flarial.Runtime.Versions;
 using ReactiveUI;
+using ReactiveUI.Primitives;
 using Windows.Management.Deployment;
 
 namespace Flarial.Launcher.ViewModels;
@@ -24,6 +26,37 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    public ViewModelBase CurrentPage
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = null!;
+
+    public PageTransitions CurrentPageId
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = PageTransitions.HomePage;
+
+    public string CurrentTitle
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = string.Empty;
+
+    public string CurrentSubtitle
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = string.Empty;
+
+    public string LauncherVersion { get; } = $"v2 ~ {FlarialLauncher.Version}";
+
+    public AccountModel Account => _account;
+
+    public ReactiveCommand<RxVoid, RxVoid> CloseWindow { get; }
+    public ReactiveCommand<RxVoid, RxVoid> MinimizeWindow { get; }
 
     public HomeViewModel HomeViewModel { get; }
     public SettingsViewModel SettingsViewModel { get; }
@@ -39,12 +72,59 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         SettingsViewModel = new SettingsViewModel(this);
         NotificationArea = new NotificationAreaViewModel();
 
+        CloseWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Close));
+        MinimizeWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Minimize));
+
         _account = new();
         if (!string.IsNullOrWhiteSpace(_settings.CustomUsername))
             _account.Username = _settings.CustomUsername;
         if (!string.IsNullOrWhiteSpace(_settings.CustomBadgeText))
             _account.Entitlement.Name = _settings.CustomBadgeText;
         VersionRegistry = null!;
+
+        OnNavigate(PageTransitions.HomePage);
+        MessageBus.Current.Listen<PageTransitions>().Subscribe(OnNavigate);
+    }
+
+    void OnNavigate(PageTransitions page)
+    {
+        CurrentPageId = page;
+
+        ViewModelBase target = page switch
+        {
+            PageTransitions.VersionsPage => SettingsViewModel.SettingsVersionsViewModel,
+            PageTransitions.GeneralPage => SettingsViewModel.SettingsGeneralViewModel,
+            PageTransitions.LaunchPage => SettingsViewModel.SettingsLaunchViewModel,
+            PageTransitions.AppearancePage => SettingsViewModel.SettingsAppearanceViewModel,
+            PageTransitions.NetworkPage => SettingsViewModel.SettingsNetworkViewModel,
+            PageTransitions.ToolsPage => SettingsViewModel.SettingsToolsViewModel,
+            _ => HomeViewModel,
+        };
+
+        (CurrentTitle, CurrentSubtitle) = page switch
+        {
+            PageTransitions.VersionsPage => ("Versions", "Install and manage Minecraft versions"),
+            PageTransitions.GeneralPage => ("General", "Profile, client build and folders"),
+            PageTransitions.LaunchPage => ("Launch", "How and when the client starts"),
+            PageTransitions.AppearancePage => ("Appearance", "Window, effects and notifications"),
+            PageTransitions.NetworkPage => ("Network", "Servers, user agent and privacy"),
+            PageTransitions.ToolsPage => ("Tools", "Diagnostics, maintenance and about"),
+            _ => ("Play", "Launch Flarial Client"),
+        };
+
+        CurrentPage = target;
+
+        if (page is PageTransitions.HomePage) HomeViewModel.Refresh();
+        else if (page is PageTransitions.VersionsPage) SettingsViewModel.SettingsVersionsViewModel.RefreshFilter();
+        else if (page is PageTransitions.ToolsPage) SettingsViewModel.SettingsToolsViewModel.RefreshStatus();
+    }
+
+    /// <summary>Shows a short in-app notification (when notifications are enabled) and records it in the activity log.</summary>
+    public void Toast(string message)
+    {
+        ActivityLog.Add(message);
+        if (!_settings.ShowToasts) return;
+        Dispatcher.UIThread.Post(() => NotificationArea.Add(message), DispatcherPriority.Background);
     }
 
     public async Task<string> ShowMessageBoxAsync(string title, string message, IEnumerable<string> buttons)
@@ -84,8 +164,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         var updateTask = FlarialLauncher.CheckForUpdatesAsync();
         var registryTask = VersionRegistry.GetAsync();
 
+        ActivityLog.Add("Launcher started.");
+
         if (!await connectTask)
         {
+            ActivityLog.Add("Could not reach the server.");
             await ConnectionFailureDialog._.ShowAsync();
             Environment.Exit(1);
             return;

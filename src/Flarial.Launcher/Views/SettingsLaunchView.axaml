@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:rows="clr-namespace:Flarial.Launcher.Controls.SettingRow"
+             xmlns:segmentedBar="clr-namespace:Flarial.Launcher.Controls.SegmentedBar"
+             xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
+             x:Class="Flarial.Launcher.Views.SettingsLaunchView"
+             x:DataType="vm:SettingsLaunchViewModel"
+             Classes="Page">
+    <ScrollViewer>
+        <VisualLayerManager>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="When you launch"/>
+                            <rows:SettingRow Title="Close the launcher" Description="Exit the launcher once the client has started.">
+                                <ToggleButton IsChecked="{Binding AutoCloseOnLaunch, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Minimize the launcher" Description="Keep it running in the taskbar instead. Ignored when closing.">
+                                <ToggleButton IsChecked="{Binding MinimizeOnLaunch, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Launch delay" Description="Wait before starting the client. Handy on slower machines.">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button Classes="GenericButton Stepper" CornerRadius="7.5" Content="-" Command="{Binding DecreaseDelay}"/>
+                                    <TextBlock Width="40" TextAlignment="Center" VerticalAlignment="Center" FontSize="15" Foreground="White" Text="{Binding LaunchDelayText}"/>
+                                    <Button Classes="GenericButton Stepper" CornerRadius="7.5" Content="+" Command="{Binding IncreaseDelay}"/>
+                                </StackPanel>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Updates"/>
+                            <rows:SettingRow Title="Automatic launcher updates" Description="Install new launcher versions without asking first.">
+                                <ToggleButton IsChecked="{Binding AutomaticUpdates, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Skip client updates" Description="Offline mode: use the client DLL already on disk.">
+                                <ToggleButton IsChecked="{Binding SkipClientUpdates, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Fall back to Release" Description="If a Beta or Alpha download fails, launch the Release client instead.">
+                                <ToggleButton IsChecked="{Binding FallbackToRelease, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Confirmations and checks"/>
+                            <rows:SettingRow Title="Skip Beta / Alpha warning" Description="Do not ask for confirmation before launching a pre-release build.">
+                                <ToggleButton IsChecked="{Binding SkipBetaConfirmation, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                            <rows:SettingRow Title="Bypass version support check" Description="Allow Release to launch on Minecraft versions Flarial does not list as supported. May crash the game.">
+                                <ToggleButton IsChecked="{Binding BypassVersionCheck, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </spotlightDecorator:SpotlightDecorator>
+        </VisualLayerManager>
+    </ScrollViewer>
+</UserControl>

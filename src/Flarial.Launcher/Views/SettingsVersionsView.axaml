@@ -5,42 +5,50 @@
              xmlns:vm="using:Flarial.Launcher.ViewModels"
              xmlns:views="clr-namespace:Flarial.Launcher.Views"
              xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
-             mc:Ignorable="d"
-             Width="555" Height="470"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
              x:Class="Flarial.Launcher.Views.SettingsVersionsView"
              x:DataType="vm:SettingsVersionsViewModel"
-             Background="#201A1B"
-             BorderThickness="{StaticResource ButtonBorderThickness}"
-             BorderBrush="{StaticResource BackgroundBorderColor}"
-             CornerRadius="20">
-	<VisualLayerManager>
-		<spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
-			<ScrollViewer VerticalScrollBarVisibility="Visible" IsDeferredScrollingEnabled="True" Background="Transparent">
-				<ItemsControl ItemsSource="{Binding Versions}"
-				              HorizontalAlignment="Stretch"
-				              VerticalAlignment="Stretch"
-				              IsEnabled="{Binding !IsInstalling}">
+             Classes="Page">
+    <Grid RowDefinitions="Auto,10,*">
+        <Border Grid.Row="0" Classes="Card" Padding="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox Grid.Column="0" Margin="0,0,14,0" PlaceholderText="Search versions, for example 1.21" Text="{Binding SearchText, Mode=TwoWay}"/>
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="13" Opacity="0.7" Text="{Binding Summary}"/>
+            </Grid>
+        </Border>
 
-					<ItemsControl.Template>
-						<ControlTemplate>
-							<ItemsPresenter Name="PART_ItemsPresenter"
-							                Margin="15"
-							                ItemsPanel="{TemplateBinding ItemsPanel}" />
-						</ControlTemplate>
-					</ItemsControl.Template>
-					<ItemsControl.ItemsPanel>
-						<ItemsPanelTemplate>
-							<StackPanel Spacing="10"/>
-						</ItemsPanelTemplate>
-					</ItemsControl.ItemsPanel>
-					<ItemsControl.ItemTemplate>
-						<DataTemplate>
-							<views:VersionItemView />
-						</DataTemplate>
-					</ItemsControl.ItemTemplate>
-				</ItemsControl>
-			</ScrollViewer>
-		</spotlightDecorator:SpotlightDecorator>
-	</VisualLayerManager>
-	
+        <Grid Grid.Row="2">
+            <ScrollViewer VerticalScrollBarVisibility="Visible" IsDeferredScrollingEnabled="True" Background="Transparent">
+                <VisualLayerManager>
+                    <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                        <ItemsControl ItemsSource="{Binding Versions}"
+                                      Background="Transparent"
+                                      IsEnabled="{Binding !IsInstalling}">
+                            <ItemsControl.Template>
+                                <ControlTemplate>
+                                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                                    Margin="0,0,10,12"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="0"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VersionItemViewModel">
+                                    <views:VersionItemView Margin="0,0,0,10" IsVisible="{Binding IsVisibleInList}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </spotlightDecorator:SpotlightDecorator>
+                </VisualLayerManager>
+            </ScrollViewer>
+
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7" FontSize="15"
+                       Text="No versions match your search."
+                       IsVisible="{Binding HasNoResults}"/>
+        </Grid>
+    </Grid>
 </UserControl>

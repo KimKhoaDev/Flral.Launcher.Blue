@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:rows="clr-namespace:Flarial.Launcher.Controls.SettingRow"
+             xmlns:segmentedBar="clr-namespace:Flarial.Launcher.Controls.SegmentedBar"
+             xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
+             x:Class="Flarial.Launcher.Views.SettingsNetworkView"
+             x:DataType="vm:SettingsNetworkViewModel"
+             Classes="Page">
+    <ScrollViewer>
+        <VisualLayerManager>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Connection"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Border Width="8" Height="8" CornerRadius="4" Background="#FF2438" VerticalAlignment="Center"/>
+                                    <TextBlock FontSize="14" Opacity="0.9" Text="{Binding ConnectionStatus}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Margin="0,0,6,0" Classes="GenericButton" CornerRadius="7.5" FontSize="13" Content="Test connection"
+                                        IsEnabled="{Binding !IsTesting}" Command="{Binding TestConnection}"/>
+                                <Button Grid.Column="2" Classes="GenericButton" CornerRadius="7.5" FontSize="13" Content="Reset servers" Command="{Binding ResetServers}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Servers"/>
+
+                            <StackPanel>
+                                <TextBlock Classes="FieldLabel" Text="CDN server URL"/>
+                                <TextBox PlaceholderText="https://cdn.flarial.xyz" Text="{Binding CdnServerUrl, Mode=TwoWay}"/>
+                                <TextBlock Classes="Error" Text="{Binding CdnServerError}" IsVisible="{Binding CdnServerError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="FieldLabel" Text="API server URL"/>
+                                <TextBox PlaceholderText="https://api.flarial.xyz" Text="{Binding ApiServerUrl, Mode=TwoWay}"/>
+                                <TextBlock Classes="Error" Text="{Binding ApiServerError}" IsVisible="{Binding ApiServerError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="FieldLabel" Text="Game links mirror"/>
+                                <TextBox PlaceholderText="https://cdn.jsdelivr.net/..." Text="{Binding DownloadLinksUrl, Mode=TwoWay}"/>
+                                <TextBlock Classes="Error" Text="{Binding DownloadLinksError}" IsVisible="{Binding DownloadLinksError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="FieldLabel" Text="User-Agent"/>
+                                <TextBox PlaceholderText="Samsung Smart Fridge" Text="{Binding CustomUserAgent, Mode=TwoWay}"/>
+                                <TextBlock Classes="Error" Text="{Binding UserAgentError}" IsVisible="{Binding UserAgentError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                            <TextBlock Classes="Hint" Text="Changes apply immediately. Invalid values are ignored until fixed."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Privacy"/>
+                            <rows:SettingRow Title="Send launcher analytics" Description="Share anonymous usage data with the Flarial servers.">
+                                <ToggleButton IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}"/>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </spotlightDecorator:SpotlightDecorator>
+        </VisualLayerManager>
+    </ScrollViewer>
+</UserControl>

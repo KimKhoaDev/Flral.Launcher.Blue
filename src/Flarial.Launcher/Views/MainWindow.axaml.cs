@@ -1,10 +1,11 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using System;
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Flarial.Launcher.Management;
 using Flarial.Launcher.Types;
 using Flarial.Launcher.ViewModels;
@@ -18,15 +19,45 @@ public sealed partial class MainWindow : Window
 {
     public static Canvas? ToolTipLayerInstance { get; private set; }
 
-    readonly App _application;
+    static readonly Animation s_pageFadeIn = new()
+    {
+        Duration = TimeSpan.FromMilliseconds(160),
+        Easing = new QuadraticEaseOut(),
+        FillMode = FillMode.Forward,
+        Children =
+        {
+            new KeyFrame
+            {
+                Cue = new Cue(0),
+                Setters = { new Setter(OpacityProperty, 0.0) }
+            },
+            new KeyFrame
+            {
+                Cue = new Cue(1),
+                Setters = { new Setter(OpacityProperty, 1.0) }
+            }
+        }
+    };
+
     readonly AppSettings _settings;
+    readonly (RadioButton Button, PageTransitions Page)[] _navigation;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        _application = (App)Application.Current!;
-        _settings = _application.Settings;
+        _settings = ((App)Application.Current!).Settings;
+
+        _navigation =
+        [
+            (NavHome, PageTransitions.HomePage),
+            (NavVersions, PageTransitions.VersionsPage),
+            (NavGeneral, PageTransitions.GeneralPage),
+            (NavLaunch, PageTransitions.LaunchPage),
+            (NavAppearance, PageTransitions.AppearancePage),
+            (NavNetwork, PageTransitions.NetworkPage),
+            (NavTools, PageTransitions.ToolsPage),
+        ];
 
         ToolTipLayerInstance = ToolTipLayer;
         WindowDecorations = WindowDecorations.None;
@@ -42,8 +73,9 @@ public sealed partial class MainWindow : Window
             .Where(static e => e == WindowStateArgs.Close)
             .Subscribe(_ => Close());
 
+        // Registered before the view-model's own listener, so the fade starts just before the page content is swapped.
         MessageBus.Current.Listen<PageTransitions>()
-            .Subscribe(PageTransition);
+            .Subscribe(OnPageChanged);
 
         /*
             - Prevents external apps from messing up the launcher's size and position.
@@ -59,68 +91,30 @@ public sealed partial class MainWindow : Window
 
     void OnPointerPressed(object? sender, PointerPressedEventArgs args)
     {
+        if (!args.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+
         try { BeginMoveDrag(args); }
         catch { }
     }
 
-    private async void PageTransition(PageTransitions page)
+    void OnPageChanged(PageTransitions page)
     {
-        if (DataContext is not MainWindowViewModel vm) return;
-        vm.IsAnimating = true;
+        // Keeps the sidebar highlight correct when a page is opened from somewhere other than the sidebar.
+        foreach (var (button, target) in _navigation)
+            button.IsChecked = target == page;
 
-        var tasks = new List<Task>();
-        Animation? homeViewAnimation;
-        Animation? settingsViewAnimation;
-
-        switch (page)
+        if (_settings.PerformanceMode)
         {
-            case PageTransitions.SettingsPage:
-                if (_settings.PerformanceMode)
-                {
-                    homeViewAnimation = (Animation?)_application.Resources["PerformanceHomePageLeaveTransition"];
-                    settingsViewAnimation = (Animation?)_application.Resources["PerformanceSettingsPageEnterTransition"];
-                }
-                else
-                {
-                    homeViewAnimation = (Animation?)_application.Resources["HomePageLeaveTransition"];
-                    settingsViewAnimation = (Animation?)_application.Resources["SettingsPageEnterTransition"];
-                }
-                break;
-            case PageTransitions.HomePage:
-                if (_settings.PerformanceMode)
-                {
-                    homeViewAnimation = (Animation?)_application.Resources["PerformanceHomePageEnterTransition"];
-                    settingsViewAnimation = (Animation?)_application.Resources["PerformanceSettingsPageLeaveTransition"];
-                }
-                else
-                {
-                    homeViewAnimation = (Animation?)_application.Resources["HomePageEnterTransition"];
-                    settingsViewAnimation = (Animation?)_application.Resources["SettingsPageLeaveTransition"];
-                }
-                break;
-            case PageTransitions.SettingsGeneralPage:
-            case PageTransitions.SettingsVersionsPage:
-            case PageTransitions.SettingsConfigsPage:
-            default:
-                vm.IsAnimating = false;
-                return;
+            PageHost.Opacity = 1;
+            return;
         }
 
-        if (homeViewAnimation is not null)
-            tasks.Add(homeViewAnimation.RunAsync(HomeViewControl));
-
-        if (settingsViewAnimation is not null)
-            tasks.Add(settingsViewAnimation.RunAsync(SettingsViewControl));
-
-        await Task.WhenAll(tasks);
-
-        vm.IsAnimating = false;
+        _ = s_pageFadeIn.RunAsync(PageHost);
     }
 
-    async void OnLoaded(object? sender, RoutedEventArgs args)
+    void OnLoaded(object? sender, RoutedEventArgs args)
     {
         Loaded -= OnLoaded;
         ((MainWindowViewModel)DataContext!).OnLoaded();
     }
-
 }

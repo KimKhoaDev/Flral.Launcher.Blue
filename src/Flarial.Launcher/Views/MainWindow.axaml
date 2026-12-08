@@ -4,23 +4,25 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:Flarial.Launcher.Views"
+        xmlns:types="clr-namespace:Flarial.Launcher.Types"
+        xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
         mc:Ignorable="d"
         x:Class="Flarial.Launcher.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Resources/app.ico" 
+        Icon="/Resources/app.ico"
         CanResize="False" CanMaximize="False"
         Title="Flarial Launcher"
-        Width="800" Height="500"
-        MinWidth="800" MinHeight="500"
-        MaxWidth="800" MaxHeight="500"
-        d:DesignWidth="800" d:DesignHeight="450"
+        Width="900" Height="580"
+        MinWidth="900" MinHeight="580"
+        MaxWidth="900" MaxHeight="580"
+        d:DesignWidth="900" d:DesignHeight="580"
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen"
         Background="Transparent"
         Loaded="OnLoaded"
         PointerPressed="OnPointerPressed">
     <Window.Clip>
-        <RectangleGeometry Rect="0,0,800,500" RadiusX="0" RadiusY="0"/>
+        <RectangleGeometry Rect="0,0,900,580" RadiusX="0" RadiusY="0"/>
     </Window.Clip>
     <Design.DataContext>
         <vm:MainWindowViewModel/>
@@ -28,25 +30,127 @@
 
     <Border CornerRadius="25" Background="{StaticResource WindowColor}">
         <Grid>
-            <Grid Background="Transparent"/>
-            <Grid>
-                <Grid.Effect>
-                    <BlurEffect Radius="0"/>
-                </Grid.Effect>
+            <Grid ColumnDefinitions="232,*">
 
-                <ContentControl Name="HomeViewControl" Content="{Binding HomeViewModel}">
-                    <ContentControl.RenderTransform>
-                        <TransformGroup>
-                            <ScaleTransform ScaleX="1" ScaleY="1"/>
-                            <TranslateTransform Y="0"/>
-                        </TransformGroup>
-                    </ContentControl.RenderTransform>
-                </ContentControl>
-                <ContentControl IsHitTestVisible="False" Opacity="0" Name="SettingsViewControl" Content="{Binding SettingsViewModel}">
-                    <ContentControl.RenderTransform>
-                        <TranslateTransform Y="0"/>
-                    </ContentControl.RenderTransform>
-                </ContentControl>
+                <!-- Sidebar -->
+                <Border Grid.Column="0" Margin="12"
+                        Background="{StaticResource BackgroundColor}"
+                        BorderBrush="{StaticResource BackgroundBorderColor}"
+                        BorderThickness="{StaticResource ButtonBorderThickness}"
+                        CornerRadius="20">
+                    <Grid RowDefinitions="Auto,*,Auto">
+
+                        <Grid Grid.Row="0" Margin="18,18,18,6" ColumnDefinitions="Auto,*">
+                            <Image Source="/Resources/app.ico" Height="38" Width="38" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Flarial" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="Launcher" FontSize="12" Opacity="0.6" Foreground="White"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <VisualLayerManager Grid.Row="1">
+                            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                                <StackPanel Background="Transparent">
+                                    <TextBlock Classes="NavGroup" Text="LAUNCHER"/>
+                            <RadioButton x:Name="NavHome" Classes="NavRadioButton" GroupName="Navigation" IsChecked="True" Content="Play"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.HomePage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M7 4 L20 12 L7 20 Z" Fill="White"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                            <RadioButton x:Name="NavVersions" Classes="NavRadioButton" GroupName="Navigation" Content="Versions"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.VersionsPage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M8 6 L21 6 M8 12 L21 12 M8 18 L21 18 M3 6 L3.01 6 M3 12 L3.01 12 M3 18 L3.01 18" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                                    <TextBlock Classes="NavGroup" Text="SETTINGS"/>
+                            <RadioButton x:Name="NavGeneral" Classes="NavRadioButton" GroupName="Navigation" Content="General"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.GeneralPage}">
+                                <RadioButton.Tag>
+                                    <Path Data="M0.0553735 13.1495C0.920187 10.5965 2.34479 8.253 4.22453 6.26696C4.54238 5.93112 5.04107 5.81141 5.48755 5.96381L9.97974 7.49699C11.1976 7.91244 12.5377 7.3068 12.973 6.14428C13.0157 6.02995 13.0487 5.91253 13.0715 5.79329L13.9273 1.30928C14.0124 0.863458 14.3711 0.510796 14.8355 0.416429C16.1942 0.140393 17.5872 0 18.9985 0C20.409 0 21.8012 0.140235 23.1591 0.415922C23.6233 0.510194 23.982 0.862635 24.0673 1.3083L24.9255 5.7931C25.1576 7.00758 26.3769 7.81256 27.6494 7.5911C27.7747 7.56931 27.8976 7.53786 28.0172 7.49706L32.5095 5.96381C32.9559 5.81141 33.4545 5.93112 33.7724 6.26696C35.6522 8.253 37.0767 10.5965 37.9418 13.1495C38.0875 13.5802 37.9468 14.0523 37.5853 14.3453L33.9442 17.2961C32.9585 18.0952 32.8379 19.5058 33.6749 20.4468C33.7572 20.5393 33.8474 20.6253 33.9442 20.7038L37.5853 23.6547C37.9468 23.9476 38.0875 24.4198 37.9418 24.8505C37.0767 27.4036 35.6522 29.7471 33.7724 31.733C33.4545 32.0688 32.9559 32.1885 32.5095 32.0361L28.0172 30.5029C26.7996 30.0877 25.4593 30.6933 25.0241 31.8556C24.9813 31.9699 24.9483 32.0874 24.9255 32.2072L24.0673 36.6917C23.982 37.1374 23.6233 37.4897 23.1591 37.5841C21.8012 37.8597 20.409 38 18.9985 38C17.5872 38 16.1942 37.8597 14.8355 37.5834C14.3711 37.489 14.0124 37.1365 13.9273 36.6908L13.0715 32.2069C12.8395 30.9924 11.62 30.1874 10.3477 30.4089C10.2225 30.4307 10.0995 30.4621 9.97994 30.5029L5.48755 32.0361C5.04107 32.1885 4.54238 32.0688 4.22453 31.733C2.34479 29.7471 0.920187 27.4036 0.0553735 24.8505C-0.0905133 24.4198 0.050152 23.9476 0.411681 23.6547L4.05274 20.7039C5.03859 19.9048 5.15917 18.4942 4.32208 17.5532C4.23977 17.4606 4.14969 17.3747 4.05277 17.2961L0.411681 14.3453C0.050152 14.0523 -0.0905133 13.5802 0.0553735 13.1495ZM13.2155 18.9998C13.2155 22.0614 15.8045 24.5433 18.9981 24.5433C22.1918 24.5433 24.7807 22.0614 24.7807 18.9998C24.7807 15.9382 22.1918 13.4563 18.9981 13.4563C15.8045 13.4563 13.2155 15.9382 13.2155 18.9998Z" Fill="White"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                            <RadioButton x:Name="NavLaunch" Classes="NavRadioButton" GroupName="Navigation" Content="Launch"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.LaunchPage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M13 2 L3 14 L12 14 L11 22 L21 10 L12 10 Z" Fill="White"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                            <RadioButton x:Name="NavAppearance" Classes="NavRadioButton" GroupName="Navigation" Content="Appearance"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.AppearancePage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M12 2.69 L17.66 8.35 A8 8 0 1 1 6.35 8.35 Z" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                            <RadioButton x:Name="NavNetwork" Classes="NavRadioButton" GroupName="Navigation" Content="Network"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.NetworkPage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M2 12 L22 12 M12 2 A15.3 15.3 0 0 1 16 12 A15.3 15.3 0 0 1 12 22 A15.3 15.3 0 0 1 8 12 A15.3 15.3 0 0 1 12 2 Z" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                            <RadioButton x:Name="NavTools" Classes="NavRadioButton" GroupName="Navigation" Content="Tools"
+                                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static types:PageTransitions.ToolsPage}">
+                                <RadioButton.Tag>
+                                    <Canvas Width="24" Height="24"><Path Data="M14.7 6.3 A1 1 0 0 0 14.7 7.7 L16.3 9.3 A1 1 0 0 0 17.7 9.3 L21.47 5.53 A6 6 0 0 1 13.53 13.47 L6.62 20.38 A2.12 2.12 0 0 1 3.62 17.38 L10.53 10.47 A6 6 0 0 1 18.47 2.53 L14.71 6.29 Z" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/></Canvas>
+                                </RadioButton.Tag>
+                            </RadioButton>
+                                </StackPanel>
+                            </spotlightDecorator:SpotlightDecorator>
+                        </VisualLayerManager>
+
+                        <!-- Account and launcher version -->
+                        <Border Grid.Row="2" Margin="10" Padding="10" CornerRadius="14"
+                                Background="#181314"
+                                BorderBrush="{StaticResource BackgroundBorderColor}"
+                                BorderThickness="{StaticResource ButtonBorderThickness}">
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                                <Border Grid.RowSpan="2" Width="38" Height="38" CornerRadius="19" VerticalAlignment="Center"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality">
+                                    <Border.Background>
+                                        <ImageBrush Source="{Binding Account.Avatar}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Account.Username}" FontSize="15" Foreground="White" TextTrimming="CharacterEllipsis" MaxWidth="80"/>
+                                    <Border BorderThickness="1" CornerRadius="10" Padding="6,1"
+                                            Background="{Binding Account.Entitlement.Background}"
+                                            BorderBrush="{Binding Account.Entitlement.Border}"
+                                            IsVisible="{Binding Account.Entitlement.Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <TextBlock Text="{Binding Account.Entitlement.Name}" FontSize="11" Foreground="White"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" Text="{Binding LauncherVersion}" FontSize="12" Opacity="0.55" Foreground="White"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Content -->
+                <Grid Grid.Column="1" Margin="0,12,12,12" RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" Height="48" Margin="2,0,2,10" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <Grid HorizontalAlignment="Left">
+                                <TextBlock Margin="0,0,0,5" Text="{Binding CurrentTitle}" FontSize="24" FontWeight="SemiBold" Foreground="White"/>
+                                <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                            <Border Classes="Pill" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Border Width="8" Height="8" CornerRadius="4" Background="#FF2438" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding HomeViewModel.LauncherStatus}" FontSize="13" Foreground="White" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Classes="MinimizeButton" Command="{Binding MinimizeWindow}"/>
+                            <Button Classes="CloseButton" Command="{Binding CloseWindow}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ContentControl Grid.Row="1" x:Name="PageHost" Content="{Binding CurrentPage}"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                </Grid>
             </Grid>
 
             <Canvas x:Name="ToolTipLayer"
@@ -66,7 +170,6 @@
                     </DataTemplate>
                 </ContentControl.DataTemplates>
             </ContentControl>
-
         </Grid>
     </Border>
 </Window>

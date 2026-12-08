@@ -3,106 +3,84 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:rows="clr-namespace:Flarial.Launcher.Controls.SettingRow"
              xmlns:segmentedBar="clr-namespace:Flarial.Launcher.Controls.SegmentedBar"
              xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
-             mc:Ignorable="d"
-             Width="555" Height="470"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
              x:Class="Flarial.Launcher.Views.SettingsGeneralView"
              x:DataType="vm:SettingsGeneralViewModel"
-             Background="{StaticResource BackgroundColor}"
-             BorderThickness="{StaticResource ButtonBorderThickness}"
-             BorderBrush="{StaticResource BackgroundBorderColor}"
-             CornerRadius="20">
-    <UserControl.Styles>
-        <Style Selector="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-    </UserControl.Styles>
-    <UserControl.Clip>
-        <RectangleGeometry Rect="0,0,555,470"/>
-    </UserControl.Clip>
-    <StackPanel Margin="20" Spacing="5">
-        <Grid HorizontalAlignment="Left">
-            <TextBlock Margin="0,0,0,5" Text="Account" FontSize="22" FontWeight="SemiBold"/>
-            <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-        </Grid>
-
-        <Grid ColumnDefinitions="45,*,Auto" VerticalAlignment="Top">
-            <Border Grid.Column="0"
-                    CornerRadius="30"
-                    Height="{Binding RelativeSource={RelativeSource Self}, Path=Bounds.Width}"
-                    RenderOptions.BitmapInterpolationMode="HighQuality">
-                <Border.Background>
-                    <ImageBrush Source="{Binding Account.Avatar}" Stretch="UniformToFill"/>
-                </Border.Background>
-            </Border>
-
-            <WrapPanel Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">
-                <TextBlock Text="{Binding Account.Username}"
-                           FontSize="22" TextWrapping="Wrap"
-                           Foreground="{StaticResource ForegroundColor}"/>
-                <Border BorderThickness="1"
-                        CornerRadius="20"
-                        VerticalAlignment="Center"
-                        Background="{Binding Account.Entitlement.Background}"
-                        BorderBrush="{Binding Account.Entitlement.Border}"
-                        Padding="7.5,2.5,7.5,2.5"
-                        Margin="5,0,0,0">
-                    <TextBlock Text="{Binding Account.Entitlement.Name}"
-                               FontSize="14"
-                               Foreground="{StaticResource ForegroundColor}"/>
-                </Border>
-            </WrapPanel>
-        </Grid>
+             Classes="Page">
+    <ScrollViewer>
         <VisualLayerManager>
-            <spotlightDecorator:SpotlightDecorator Height="500" SpotlightColor="#9f9f9f" SpotlightRadius="120">
-                <StackPanel Background="Transparent" Spacing="5">
-                    <Grid HorizontalAlignment="Left">
-                        <TextBlock Margin="0,0,0,5" Text="Folders" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
 
-                    <UniformGrid Rows="1" ColumnSpacing="10">
-                        <Button Command="{Binding OpenLauncherFolder}" Classes="GenericButton" CornerRadius="7.5" Content="Launcher" FontSize="16" />
-                        <Button Command="{Binding OpenClientV2Folder}" Classes="GenericButton" CornerRadius="7.5" Content="Client (v2)" FontSize="16" />
-                        <Button Command="{Binding OpenClientV3Folder}" Classes="GenericButton" CornerRadius="7.5" Content="Client (v3)" FontSize="16" />
-                    </UniformGrid>
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Profile"/>
 
-                    <Grid HorizontalAlignment="Left">
-                        <TextBlock Margin="0,0,0,5" Text="Launcher" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
-                    
-                    <Grid>
-                        <TextBlock Text="Automatic Updates" />
-                        <ToggleButton IsChecked="{Binding AutomaticUpdates}"/>
-                    </Grid>
-
-                    <Grid>
-                        <TextBlock Text="Effects &amp; Animations" />
-                        <ToggleButton IsChecked="{Binding !PerformanceMode}"/>
-                    </Grid>
-
-                    <Grid HorizontalAlignment="Left"  >
-                        <TextBlock Margin="0,0,0,5" Text="Client" FontSize="22" FontWeight="SemiBold"/>
-                        <Border Margin="0,0,0,5" VerticalAlignment="Bottom" Background="#FF2438" Height="3" />
-                    </Grid>
-
-                    <StackPanel IsEnabled="{Binding !LoginActive}">
-                        <segmentedBar:SegmentedBar Items="{Binding BuildTypes}" SelectedItem="{Binding SelectedBuild, Mode=TwoWay}" />
-                        <Expander Name="Expander1" FontSize="16" IsExpanded="{Binding CustomDllSelected}">
-                            <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,5">
-                                <TextBox Grid.Column="0" Margin="0,0,10,0" IsReadOnly="True" CaretBrush="Transparent" PlaceholderText="Custom DLL Path" Text="{Binding CustomDllPath, Mode=TwoWay}"/>
-                                <Button Classes="GenericButton" Grid.Column="1" CornerRadius="7.5" Content="Open" FontSize="16" Command="{Binding Open}"/>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="46" Height="46" CornerRadius="23" VerticalAlignment="Center"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality">
+                                    <Border.Background>
+                                        <ImageBrush Source="{Binding Account.Avatar}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Account.Username}" FontSize="20"/>
+                                    <Border BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center"
+                                            Background="{Binding Account.Entitlement.Background}"
+                                            BorderBrush="{Binding Account.Entitlement.Border}"
+                                            IsVisible="{Binding Account.Entitlement.Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <TextBlock Text="{Binding Account.Entitlement.Name}" FontSize="12"/>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
-                        </Expander>
-                    </StackPanel>
+
+                            <Grid ColumnDefinitions="*,10,*">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="FieldLabel" Text="Display name"/>
+                                    <TextBox PlaceholderText="Player" Text="{Binding CustomUsername, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="FieldLabel" Text="Account badge"/>
+                                    <TextBox PlaceholderText="Flarial+" Text="{Binding CustomBadgeText, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="Hint" Text="These only change how the launcher shows you. They do not affect your Flarial account."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Client build"/>
+                            <StackPanel IsEnabled="{Binding !LoginActive}" Spacing="0">
+                                <segmentedBar:SegmentedBar Items="{Binding BuildTypes}" SelectedItem="{Binding SelectedBuild, Mode=TwoWay}"/>
+                                <Expander Name="Expander1" FontSize="16" IsExpanded="{Binding CustomDllSelected}">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,5">
+                                        <TextBox Grid.Column="0" Margin="0,0,10,0" IsReadOnly="True" CaretBrush="Transparent" PlaceholderText="Custom DLL path" Text="{Binding CustomDllPath, Mode=TwoWay}"/>
+                                        <Button Classes="GenericButton" Grid.Column="1" CornerRadius="7.5" Content="Browse" FontSize="16" Command="{Binding Open}"/>
+                                    </Grid>
+                                </Expander>
+                            </StackPanel>
+                            <TextBlock Classes="Hint" Text="Release is the stable client. Beta and Alpha get changes first and may be unstable. Custom injects a DLL you choose."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Folders"/>
+                            <UniformGrid Columns="2" ColumnSpacing="8" RowSpacing="8">
+                                <Button Command="{Binding OpenLauncherFolder}" Classes="GenericButton" CornerRadius="7.5" Content="Launcher" FontSize="15"/>
+                                <Button Command="{Binding OpenMinecraftData}" Classes="GenericButton" CornerRadius="7.5" Content="Minecraft data" FontSize="15"/>
+                                <Button Command="{Binding OpenClientV2Folder}" Classes="GenericButton" CornerRadius="7.5" Content="Client (v2)" FontSize="15"/>
+                                <Button Command="{Binding OpenClientV3Folder}" Classes="GenericButton" CornerRadius="7.5" Content="Client (v3)" FontSize="15"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
 
                 </StackPanel>
             </spotlightDecorator:SpotlightDecorator>
         </VisualLayerManager>
-    </StackPanel>
+    </ScrollViewer>
 </UserControl>

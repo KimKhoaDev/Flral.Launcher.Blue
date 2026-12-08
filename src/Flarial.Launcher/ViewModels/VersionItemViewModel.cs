@@ -23,6 +23,7 @@ public sealed partial class VersionItemViewModel : ViewModelBase, IProgress<(int
     [Reactive] VersionItemState _state = VersionItemState.NotInstalled;
     [Reactive] double _installPercentage;
     [Reactive] bool _isProgressing;
+    [Reactive] bool _isVisibleInList = true;
 
     public ReactiveCommand<RxVoid, RxVoid> DeleteCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> InstallCommand { get; }

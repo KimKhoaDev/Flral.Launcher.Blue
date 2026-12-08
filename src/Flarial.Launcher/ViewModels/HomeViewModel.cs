@@ -11,6 +11,7 @@ using Flarial.Runtime.Game;
 using Flarial.Runtime.Identity;
 using Flarial.Runtime.Versions;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
 
@@ -19,11 +20,17 @@ namespace Flarial.Launcher.ViewModels;
 public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
 {
     [Reactive] bool _isLaunching = true;
-    [Reactive] string _launcherVersion = $"v2 ~ {FlarialLauncher.Version}";
     [Reactive] string _launcherStatus = "Connecting to services...";
 
     [Reactive] string _gameVersion = "0.0.0";
     [Reactive] IImmutableSolidColorBrush _gameVersionColor = Brushes.Gray;
+    [Reactive] string _supportText = "Not installed";
+
+    [Reactive] string _buildName = string.Empty;
+    [Reactive] bool _showBackgroundArt = true;
+    [Reactive] string _launchCountText = "0";
+    [Reactive] string _lastLaunchText = "Never";
+    [Reactive] string _activityText = string.Empty;
 
     UnsupportedVersionDialog UnsupportedVersionDialog => field ??= new(_mainWindowViewModel.VersionRegistry);
 
@@ -33,16 +40,55 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
     readonly AppSettings _settings = ((App)Application.Current!).Settings;
 
     public ReactiveCommand<RxVoid, RxVoid> Launch { get; }
-    public ReactiveCommand<RxVoid, RxVoid> CloseWindow { get; }
-    public ReactiveCommand<RxVoid, RxVoid> MinimizeWindow { get; }
 
     public HomeViewModel(MainWindowViewModel mainWindowViewModel)
     {
         _mainWindowViewModel = mainWindowViewModel;
 
         Launch = ReactiveCommand.CreateFromTask(OnLaunchAsync);
-        CloseWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Close));
-        MinimizeWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Minimize));
+
+        // Progress reports ("... 37%") would flood the log, so only milestone messages are recorded.
+        this.WhenAnyValue(static _ => _.LauncherStatus).Subscribe(static status =>
+        {
+            if (!status.EndsWith('%')) ActivityLog.Add(status);
+        });
+
+        Refresh();
+    }
+
+    static string GetBuildName(BuildType type) => type switch
+    {
+        BuildType.Release => "Release (v2)",
+        BuildType.BetaV2 => "Beta (v2)",
+        BuildType.AlphaV3 => "Alpha (v3)",
+        BuildType.Custom => "Custom DLL",
+        _ => type.ToString(),
+    };
+
+    /// <summary>Re-reads settings-backed values; called whenever the Play page is shown.</summary>
+    public void Refresh()
+    {
+        BuildName = GetBuildName(_settings.BuildType);
+        ShowBackgroundArt = _settings.ShowBackgroundArt;
+        LaunchCountText = _settings.LaunchCount.ToString();
+
+        try
+        {
+            LastLaunchText = _settings.LastLaunchUnixSeconds > 0
+                ? DateTimeOffset.FromUnixTimeSeconds(_settings.LastLaunchUnixSeconds).ToLocalTime().ToString("MMM d, HH:mm")
+                : "Never";
+        }
+        catch (ArgumentOutOfRangeException) { LastLaunchText = "Never"; }
+
+        ActivityText = string.Join(Environment.NewLine, ActivityLog.Recent(4));
+    }
+
+    void RecordLaunch()
+    {
+        _settings.LaunchCount = _settings.LaunchCount < int.MaxValue ? _settings.LaunchCount + 1 : int.MaxValue;
+        _settings.LastLaunchUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        _settings.LastLaunchBuild = GetBuildName(_settings.BuildType);
+        ActivityLog.Add($"Launched ({_settings.LastLaunchBuild}).");
     }
 
     async Task OnLaunchAsync()
@@ -106,6 +152,7 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
                     return;
                 }
 
+                RecordLaunch();
                 return;
             }
 
@@ -158,6 +205,8 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
                 return;
             }
 
+            RecordLaunch();
+
             if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
             {
                 if (_settings.AutoCloseOnLaunch)
@@ -170,6 +219,7 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
         {
             IsLaunching = false;
             LauncherStatus = "Ready!";
+            Refresh();
         }
     }
 
@@ -181,10 +231,14 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
         {
             GameVersion = "0.0.0";
             GameVersionColor = Brushes.Gray;
+            SupportText = "Not installed";
             return;
         }
 
+        var supported = _mainWindowViewModel.VersionRegistry.IsSupported;
+
         GameVersion = VersionRegistry.InstalledVersion;
-        GameVersionColor = _mainWindowViewModel.VersionRegistry.IsSupported ? Brushes.DarkGreen : Brushes.DarkRed;
+        GameVersionColor = supported ? Brushes.DarkGreen : Brushes.DarkRed;
+        SupportText = supported ? "Supported by Flarial" : "Unsupported version";
     }
 }

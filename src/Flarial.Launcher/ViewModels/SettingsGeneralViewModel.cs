@@ -78,25 +78,29 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
         }
     }
 
-    public bool PerformanceMode
+    public string CustomUsername
     {
         get;
         set
         {
-            _settings.PerformanceMode = value;
             this.RaiseAndSetIfChanged(ref field, value);
+            _settings.CustomUsername = value;
+            if (_mainWindowViewModel._account is { } account)
+                account.Username = string.IsNullOrWhiteSpace(value) ? "Player" : value;
         }
-    }
+    } = string.Empty;
 
-    public bool AutomaticUpdates
+    public string CustomBadgeText
     {
         get;
         set
         {
-            _settings.AutomaticUpdates = value;
             this.RaiseAndSetIfChanged(ref field, value);
+            _settings.CustomBadgeText = value;
+            if (_mainWindowViewModel._account is { } account)
+                account.Entitlement.Name = string.IsNullOrWhiteSpace(value) ? "Flarial+" : value;
         }
-    }
+    } = string.Empty;
 
     static readonly FilePickerOpenOptions s_options = new()
     {
@@ -109,6 +113,7 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
     public ReactiveCommand<RxVoid, RxVoid> OpenClientV2Folder { get; }
     public ReactiveCommand<RxVoid, RxVoid> OpenClientV3Folder { get; }
     public ReactiveCommand<RxVoid, RxVoid> OpenLauncherFolder { get; }
+    public ReactiveCommand<RxVoid, RxVoid> OpenMinecraftData { get; }
 
     async Task OnOpenAsync()
     {
@@ -137,6 +142,17 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
     {
         var directory = Directory.CreateDirectory(s_alpha);
         NativeMethods.ShellExecute(directory.FullName);
+    }
+
+    void OnOpenMinecraftData()
+    {
+        try
+        {
+            var localAppData = GetFolderPath(LocalApplicationData);
+            var comMojang = Path.Combine(localAppData, "Packages", "Microsoft.MinecraftUWP_8wekyb3d8bbwe", "LocalState", "games", "com.mojang");
+            NativeMethods.ShellExecute(Directory.Exists(comMojang) ? comMojang : localAppData);
+        }
+        catch { _mainWindowViewModel.Toast("Could not open the Minecraft folder"); }
     }
 
     readonly AppSettings _settings;
@@ -170,8 +186,6 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
         }
 
         CustomDllPath = _settings.CustomDllPath;
-        PerformanceMode = _settings.PerformanceMode;
-        AutomaticUpdates = _settings.AutomaticUpdates;
 
         Open = ReactiveCommand.CreateFromTask(OnOpenAsync);
         Login = ReactiveCommand.CreateFromTask(OnLoginAsync);
@@ -179,6 +193,16 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
         OpenClientV2Folder = ReactiveCommand.Create(OnOpenClientV2Folder);
         OpenClientV3Folder = ReactiveCommand.Create(OnOpenClientV3Folder);
         OpenLauncherFolder = ReactiveCommand.Create(OnOpenLauncherFolder);
+        OpenMinecraftData = ReactiveCommand.Create(OnOpenMinecraftData);
+
+        CustomUsername = _settings.CustomUsername;
+        CustomBadgeText = _settings.CustomBadgeText;
+    }
+
+    public void Reset()
+    {
+        CustomUsername = "Player";
+        CustomBadgeText = "Flarial+";
     }
 
     async Task OnLoginAsync()

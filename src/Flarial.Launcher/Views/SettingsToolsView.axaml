@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Flarial.Launcher.ViewModels"
+             xmlns:views="clr-namespace:Flarial.Launcher.Views"
+             xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
+             x:Class="Flarial.Launcher.Views.SettingsToolsView"
+             x:DataType="vm:SettingsToolsViewModel"
+             Classes="Page">
+    <ScrollViewer>
+        <VisualLayerManager>
+            <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="CardTitle" Text="System check"/>
+                                <Button Grid.Column="1" Classes="GenericButton" CornerRadius="7.5" FontSize="13" Content="Refresh" Command="{Binding RefreshStatusCommand}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Status}">
+                                <ItemsControl.Template>
+                                    <ControlTemplate>
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StatusEntry">
+                                        <Grid ColumnDefinitions="Auto,170,*">
+                                            <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="14" Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="2" FontSize="14" Opacity="0.75" TextWrapping="Wrap" Text="{Binding Detail}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Maintenance"/>
+                            <UniformGrid Columns="2" ColumnSpacing="8" RowSpacing="8">
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Check for updates" Command="{Binding CheckUpdates}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Clear DLL cache" Command="{Binding ClearCache}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Open config file" Command="{Binding OpenConfigFile}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Launch vanilla Minecraft" Command="{Binding LaunchVanilla}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Copy diagnostics" Command="{Binding CopyDiagnostics}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Copy activity log" Command="{Binding CopyActivityLog}"/>
+                            </UniformGrid>
+                            <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Reset all settings" Command="{Binding ResetAll}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="CardTitle" Text="About"/>
+                            <StackPanel Spacing="2">
+                                <TextBlock FontSize="15" Text="{Binding AboutVersion}"/>
+                                <TextBlock Classes="Hint" Text="{Binding AboutRuntime}"/>
+                                <TextBlock Classes="Hint" Text="A private fork of the Flarial Launcher."/>
+                            </StackPanel>
+                            <UniformGrid Columns="2" ColumnSpacing="8">
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="This fork on GitHub" Command="{Binding OpenRepository}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Upstream project" Command="{Binding OpenUpstream}"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </spotlightDecorator:SpotlightDecorator>
+        </VisualLayerManager>
+    </ScrollViewer>
+</UserControl>

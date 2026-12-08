@@ -9,16 +9,18 @@
         <DataTemplate DataType="{x:Type vm:MainWindowViewModel}"><views:MainWindow/></DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:MessageBoxViewModel}"><views:MessageBoxView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NotificationViewModel}"><views:NotificationView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NotificationAreaViewModel}"><views:NotificationAreaView/></DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:VersionItemViewModel}"><views:VersionItemView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsConfigsViewModel}"><views:SettingsConfigsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsGeneralViewModel}"><views:SettingsGeneralView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsVersionsViewModel}"><views:SettingsVersionsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsLaunchViewModel}"><views:SettingsLaunchView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsAppearanceViewModel}"><views:SettingsAppearanceView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsNetworkViewModel}"><views:SettingsNetworkView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsToolsViewModel}"><views:SettingsToolsView/></DataTemplate>
     </Application.DataTemplates>
 
     <Application.Resources>
@@ -37,8 +39,6 @@
             <FontFamily x:Key="SpaceGrotesk">avares://Flarial.Launcher/Resources#Space Grotesk</FontFamily>
 
             <ResourceDictionary.MergedDictionaries>
-                <MergeResourceInclude Source="/Animations/MainPageTransitionAnimation.axaml"/>
-                <MergeResourceInclude Source="/Animations/MainPagePerformanceModeTransitions.axaml"/>
                 <MergeResourceInclude Source="/Styles/TextBox.axaml"/>
                 <MergeResourceInclude Source="/Styles/ScrollViewer.axaml"/>
             </ResourceDictionary.MergedDictionaries>
@@ -57,5 +57,8 @@
         <StyleInclude Source="Styles/GenericButtonStyle.axaml"/>
         <StyleInclude Source="Styles/Expander.axaml"/>
         <StyleInclude Source="Styles/ToolTip.axaml"/>
+        <StyleInclude Source="Styles/PageStyle.axaml"/>
+        <StyleInclude Source="Styles/NavigationStyle.axaml"/>
+        <StyleInclude Source="Styles/SettingRow.axaml"/>
     </Application.Styles>
 </Application>
