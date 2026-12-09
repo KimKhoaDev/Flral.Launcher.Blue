@@ -69,16 +69,57 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Restore & Publish
+      - name: Restore & Publish (with Auto-Fix)
         shell: pwsh
         run: |
-          dotnet publish "src\Flarial.Launcher\Flarial.Launcher.csproj" `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            -p:WindowsPackageType=None `
-            -p:PublishAppxPackage=false `
-            -o "publish\Flarial.Launcher"
+          function Invoke-Build {
+            dotnet publish "src\Flarial.Launcher\Flarial.Launcher.csproj" `
+              -c Release `
+              -r win-x64 `
+              --self-contained true `
+              -p:WindowsPackageType=None `
+              -p:PublishAppxPackage=false `
+              -o "publish\Flarial.Launcher" 2>&1 | Tee-Object -Variable buildOut
+            return @{ ExitCode = $LASTEXITCODE; Output = $buildOut }
+          }
+
+          $res = Invoke-Build
+
+          if ($res.ExitCode -ne 0) {
+            Write-Warning "Initial build failed. Scanning for CS0411 type inference errors to auto-fix..."
+            $fixedAny = $false
+
+            foreach ($line in $res.Output) {
+              if ($line -match '^(?<file>[^(]+)\((?<line>\d+),\d+\):\s+error\s+CS0411:') {
+                $filePath = $Matches['file'].Trim()
+                $lineIdx = [int]$Matches['line'] - 1
+
+                if (Test-Path $filePath) {
+                  $lines = Get-Content -Path $filePath
+                  if ($lineIdx -ge 0 -and $lineIdx -lt $lines.Count) {
+                    $orig = $lines[$lineIdx]
+                    $patched = $orig -replace '\.GetObservable\((?!<)', '.GetObservable<Avalonia.Interactivity.RoutedEventArgs>('
+                    if ($orig -ne $patched) {
+                      $lines[$lineIdx] = $patched
+                      Set-Content -Path $filePath -Value $lines
+                      Write-Host "::notice::Auto-fixed CS0411 in $filePath at line $($lineIdx + 1)"
+                      $fixedAny = $true
+                    }
+                  }
+                }
+              }
+            }
+
+            if ($fixedAny) {
+              Write-Host "Re-running dotnet publish after auto-fix..."
+              $res = Invoke-Build
+            }
+
+            if ($res.ExitCode -ne 0) {
+              Write-Error "Build failed and could not be automatically resolved."
+              exit $res.ExitCode
+            }
+          }
 
       - name: Package portable zip
         shell: pwsh
