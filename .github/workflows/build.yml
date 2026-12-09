@@ -69,18 +69,6 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Configure Build Props
-        shell: pwsh
-        run: |
-          @"
-          <Project>
-            <PropertyGroup>
-              <LangVersion>12.0</LangVersion>
-              <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-            </PropertyGroup>
-          </Project>
-          "@ | Set-Content -Path "Directory.Build.props" -Encoding UTF8
-
       - name: Restore & Publish
         shell: pwsh
         run: |
