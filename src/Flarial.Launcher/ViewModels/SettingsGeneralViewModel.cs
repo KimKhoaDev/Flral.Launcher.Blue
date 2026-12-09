@@ -102,6 +102,28 @@ public sealed partial class SettingsGeneralViewModel : ViewModelBase
         }
     } = string.Empty;
 
+    public bool AutomaticUpdates
+    {
+        get => _mainWindowViewModel.SettingsViewModel.SettingsLaunchViewModel.AutomaticUpdates;
+        set
+        {
+            _mainWindowViewModel.SettingsViewModel.SettingsLaunchViewModel.AutomaticUpdates = value;
+            this.RaisePropertyChanged();
+        }
+    }
+
+    public bool PerformanceMode
+    {
+        get => !_mainWindowViewModel.SettingsViewModel.SettingsAppearanceViewModel.EffectsEnabled;
+        set
+        {
+            _mainWindowViewModel.SettingsViewModel.SettingsAppearanceViewModel.EffectsEnabled = !value;
+            this.RaisePropertyChanged();
+        }
+    }
+
+    internal void NotifyForwardedChanged(string name) => this.RaisePropertyChanged(name);
+
     static readonly FilePickerOpenOptions s_options = new()
     {
         FileTypeFilter = [new("Dynamic Link Libraries") { Patterns = ["*.dll"] }]

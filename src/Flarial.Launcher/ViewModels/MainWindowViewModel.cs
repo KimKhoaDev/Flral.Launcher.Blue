@@ -53,6 +53,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
     public bool IsNetworkPage => CurrentPageId is PageTransitions.NetworkPage;
     public bool IsToolsPage => CurrentPageId is PageTransitions.ToolsPage;
 
+    public string LastAction
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = string.Empty;
+
     public string LauncherVersion { get; } = $"v2 ~ {FlarialLauncher.Version}";
 
     public AccountModel Account => _account;
@@ -121,6 +127,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
     public void Toast(string message)
     {
         ActivityLog.Add(message);
+        Dispatcher.UIThread.Post(() => LastAction = message);
         if (!_settings.ShowToasts) return;
         Dispatcher.UIThread.Post(() => NotificationArea.Add(message), DispatcherPriority.Background);
     }
@@ -156,8 +163,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IProgress<int>,
         SettingsViewModel.SettingsGeneralViewModel.LoginActive = false;
     }
 
+    bool _started;
+
     public async void OnLoaded()
     {
+        // Every interface style raises Loaded; the startup work must only run once per process.
+        if (_started) return;
+        _started = true;
+
         var connectTask = FlarialLauncher.CanConnectAsync();
         var updateTask = FlarialLauncher.CheckForUpdatesAsync();
         var registryTask = VersionRegistry.GetAsync();

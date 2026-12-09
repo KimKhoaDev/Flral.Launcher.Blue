@@ -128,7 +128,7 @@ public sealed partial class SettingsNetworkViewModel : ViewModelBase
         catch { ConnectionStatus = "Connection failed"; }
         finally { IsTesting = false; }
 
-        ActivityLog.Add($"Connection test: {ConnectionStatus}");
+        _mainWindowViewModel.Toast($"Connection test: {ConnectionStatus}");
     }
 
     void OnResetServers()

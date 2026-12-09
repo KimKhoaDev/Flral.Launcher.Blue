@@ -1,0 +1,72 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Large rounded buttons of the Menu interface -->
+    <Style Selector="Button.MenuPill">
+        <Setter Property="Height" Value="84"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Pill" CornerRadius="42" Background="#201A1B"
+                        BorderBrush="{StaticResource BackgroundBorderColor}" BorderThickness="1.5">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontSize="{TemplateBinding FontSize}"
+                                      FontWeight="{TemplateBinding FontWeight}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Pill">
+            <Setter Property="BorderBrush" Value="#FF2438"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Pill">
+            <Setter Property="Background" Value="#2c2325"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
+
+        <Style Selector="^.Primary /template/ Border#Pill">
+            <Setter Property="Background" Value="#FF2438"/>
+            <Setter Property="BorderBrush" Value="#FF2438"/>
+        </Style>
+        <Style Selector="^.Primary:pointerover /template/ Border#Pill">
+            <Setter Property="Background" Value="#ff4658"/>
+        </Style>
+        <Style Selector="^.Primary:pressed /template/ Border#Pill">
+            <Setter Property="Background" Value="#d81c2e"/>
+        </Style>
+    </Style>
+
+    <!-- Section tabs of the Menu interface -->
+    <Style Selector="RadioButton.TabPill">
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Tab" CornerRadius="16" Padding="16,7" Background="#201A1B"
+                        BorderBrush="{StaticResource BackgroundBorderColor}" BorderThickness="1">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontSize="{TemplateBinding FontSize}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Tab">
+            <Setter Property="BorderBrush" Value="#FF2438"/>
+        </Style>
+        <Style Selector="^:checked /template/ Border#Tab">
+            <Setter Property="Background" Value="#FF2438"/>
+            <Setter Property="BorderBrush" Value="#FF2438"/>
+        </Style>
+    </Style>
+</Styles>

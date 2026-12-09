@@ -25,6 +25,7 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
     [Reactive] string _gameVersion = "0.0.0";
     [Reactive] IImmutableSolidColorBrush _gameVersionColor = Brushes.Gray;
     [Reactive] string _supportText = "Not installed";
+    [Reactive] string _launcherVersion = $"v2 ~ {FlarialLauncher.Version}";
 
     [Reactive] string _buildName = string.Empty;
     [Reactive] bool _showBackgroundArt = true;
@@ -40,12 +41,16 @@ public sealed partial class HomeViewModel : ViewModelBase, IProgress<int>
     readonly AppSettings _settings = ((App)Application.Current!).Settings;
 
     public ReactiveCommand<RxVoid, RxVoid> Launch { get; }
+    public ReactiveCommand<RxVoid, RxVoid> CloseWindow { get; }
+    public ReactiveCommand<RxVoid, RxVoid> MinimizeWindow { get; }
 
     public HomeViewModel(MainWindowViewModel mainWindowViewModel)
     {
         _mainWindowViewModel = mainWindowViewModel;
 
         Launch = ReactiveCommand.CreateFromTask(OnLaunchAsync);
+        CloseWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Close));
+        MinimizeWindow = ReactiveCommand.Create(static () => MessageBus.Current.SendMessage(WindowStateArgs.Minimize));
 
         // Progress reports ("... 37%") would flood the log, so only milestone messages are recorded.
         this.WhenAnyValue(static _ => _.LauncherStatus).Subscribe(static status =>

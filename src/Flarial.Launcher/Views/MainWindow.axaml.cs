@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -17,7 +18,7 @@ namespace Flarial.Launcher.Views;
 // ReSharper disable once PartialTypeWithSinglePart
 public sealed partial class MainWindow : Window
 {
-    public static Canvas? ToolTipLayerInstance { get; private set; }
+    public static Canvas? ToolTipLayerInstance { get; internal set; }
 
     static readonly Animation s_pageFadeIn = new()
     {
@@ -40,6 +41,7 @@ public sealed partial class MainWindow : Window
     };
 
     readonly AppSettings _settings;
+    readonly List<IDisposable> _subscriptions = [];
     readonly (RadioButton Button, PageTransitions Page)[] _navigation;
 
     public MainWindow()
@@ -65,17 +67,17 @@ public sealed partial class MainWindow : Window
         //ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
         //ExtendClientAreaTitleBarHeightHint = -1;
 
-        MessageBus.Current.Listen<WindowStateArgs>()
+        _subscriptions.Add(MessageBus.Current.Listen<WindowStateArgs>()
             .Where(static e => e == WindowStateArgs.Minimize)
-            .Subscribe(_ => WindowState = WindowState.Minimized);
+            .Subscribe(_ => WindowState = WindowState.Minimized));
 
-        MessageBus.Current.Listen<WindowStateArgs>()
+        _subscriptions.Add(MessageBus.Current.Listen<WindowStateArgs>()
             .Where(static e => e == WindowStateArgs.Close)
-            .Subscribe(_ => Close());
+            .Subscribe(_ => Close()));
 
         // Registered before the view-model's own listener, so the fade starts just before the page content is swapped.
-        MessageBus.Current.Listen<PageTransitions>()
-            .Subscribe(OnPageChanged);
+        _subscriptions.Add(MessageBus.Current.Listen<PageTransitions>()
+            .Subscribe(OnPageChanged));
 
         /*
             - Prevents external apps from messing up the launcher's size and position.
@@ -87,6 +89,13 @@ public sealed partial class MainWindow : Window
             if (_ is WindowState.Minimized) return;
             else WindowState = WindowState.Normal;
         });
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        // A replaced window must stop reacting to launcher-wide messages.
+        foreach (var subscription in _subscriptions) subscription.Dispose();
+        base.OnClosed(e);
     }
 
     void OnPointerPressed(object? sender, PointerPressedEventArgs args)

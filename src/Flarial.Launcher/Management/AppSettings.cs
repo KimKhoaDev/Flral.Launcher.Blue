@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using Flarial.Runtime.Services;
 
+using Flarial.Launcher.Types;
+
 namespace Flarial.Launcher.Management;
 
 [JsonConverter(typeof(JsonStringEnumConverter<BuildType>))]
@@ -50,6 +52,8 @@ public sealed class AppSettings
     public int LaunchDelaySeconds { get; set; } = 0;
 
     public bool FallbackToRelease { get; set; } = true;
+
+    public InterfaceStyle InterfaceStyle { get; set; } = InterfaceStyle.Sidebar;
 
     public bool ShowBackgroundArt { get; set; } = true;
 

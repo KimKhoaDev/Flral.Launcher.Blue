@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Flarial.Launcher.ViewModels"
              xmlns:rows="clr-namespace:Flarial.Launcher.Controls.SettingRow"
+             xmlns:types="clr-namespace:Flarial.Launcher.Types"
              xmlns:segmentedBar="clr-namespace:Flarial.Launcher.Controls.SegmentedBar"
              xmlns:spotlightDecorator="clr-namespace:Flarial.Launcher.Controls.SpotlightDecorator"
              mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="508"
@@ -14,6 +15,21 @@
         <VisualLayerManager>
             <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
                 <StackPanel Margin="0,0,10,12" Spacing="12" Background="Transparent">
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="CardTitle" Text="Interface"/>
+                            <TextBlock Classes="Hint" Text="{Binding InterfaceName, StringFormat='Current style: {0}. The window reopens in the style you pick.'}"/>
+                            <UniformGrid Columns="3" ColumnSpacing="8">
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Sidebar"
+                                        Command="{Binding SwitchInterface}" CommandParameter="{x:Static types:InterfaceStyle.Sidebar}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Classic"
+                                        Command="{Binding SwitchInterface}" CommandParameter="{x:Static types:InterfaceStyle.Classic}"/>
+                                <Button Classes="GenericButton" CornerRadius="7.5" FontSize="14" Content="Menu"
+                                        Command="{Binding SwitchInterface}" CommandParameter="{x:Static types:InterfaceStyle.Menu}"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
 
                     <Border Classes="Card">
                         <StackPanel Spacing="4">

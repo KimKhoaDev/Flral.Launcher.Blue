@@ -8,7 +8,12 @@
     <Application.DataTemplates>
         <DataTemplate DataType="{x:Type vm:MainWindowViewModel}"><views:MainWindow/></DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
+        <!-- Templates for the classic interface. The sidebar and menu interfaces create their pages explicitly. -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:LegacyHomeView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:LegacySettingsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsGeneralViewModel}"><views:LegacySettingsGeneralView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsVersionsViewModel}"><views:LegacySettingsVersionsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsConfigsViewModel}"><views:LegacySettingsConfigsView/></DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:MessageBoxViewModel}"><views:MessageBoxView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NotificationViewModel}"><views:NotificationView/></DataTemplate>
@@ -33,6 +38,8 @@
             <FontFamily x:Key="SpaceGrotesk">avares://Flarial.Launcher/Resources#Space Grotesk</FontFamily>
 
             <ResourceDictionary.MergedDictionaries>
+                <MergeResourceInclude Source="/Animations/MainPageTransitionAnimation.axaml"/>
+                <MergeResourceInclude Source="/Animations/MainPagePerformanceModeTransitions.axaml"/>
                 <MergeResourceInclude Source="/Styles/TextBox.axaml"/>
                 <MergeResourceInclude Source="/Styles/ScrollViewer.axaml"/>
             </ResourceDictionary.MergedDictionaries>
@@ -53,6 +60,7 @@
         <StyleInclude Source="Styles/ToolTip.axaml"/>
         <StyleInclude Source="Styles/PageStyle.axaml"/>
         <StyleInclude Source="Styles/NavigationStyle.axaml"/>
+        <StyleInclude Source="Styles/MenuStyle.axaml"/>
         <StyleInclude Source="Styles/SettingRow.axaml"/>
     </Application.Styles>
 </Application>

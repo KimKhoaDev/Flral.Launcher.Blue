@@ -2,6 +2,8 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
+using Flarial.Launcher.Types;
 using Flarial.Launcher.Management;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -86,11 +88,23 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
 
     public string WindowOpacityText => $"{WindowOpacityPercent}%";
 
+    public string InterfaceName => _settings.InterfaceStyle switch
+    {
+        InterfaceStyle.Classic => "Classic",
+        InterfaceStyle.Menu => "Menu",
+        _ => "Sidebar",
+    };
+
+    public ReactiveCommand<InterfaceStyle, RxVoid> SwitchInterface { get; }
+
     public ReactiveCommand<RxVoid, RxVoid> IncreaseOpacity { get; }
     public ReactiveCommand<RxVoid, RxVoid> DecreaseOpacity { get; }
 
     public SettingsAppearanceViewModel()
     {
+        // Deferred: the window that raised the click is the one being replaced.
+        SwitchInterface = ReactiveCommand.Create<InterfaceStyle>(RequestInterface);
+
         IncreaseOpacity = ReactiveCommand.Create(() => { WindowOpacityPercent += OpacityStep; });
         DecreaseOpacity = ReactiveCommand.Create(() => { WindowOpacityPercent -= OpacityStep; });
 
@@ -101,6 +115,9 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
         AlwaysOnTop = _settings.AlwaysOnTop;
         WindowOpacityPercent = (int)Math.Round(Math.Clamp(_settings.WindowOpacity, 0.5, 1.0) * 100);
     }
+
+    public void RequestInterface(InterfaceStyle style) =>
+        Dispatcher.UIThread.Post(() => ((App)Application.Current!).SwitchInterface(style));
 
     public void Reset()
     {
