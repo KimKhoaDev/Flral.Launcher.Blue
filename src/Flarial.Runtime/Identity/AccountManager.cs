@@ -3,7 +3,6 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Flarial.Runtime.Core;
 using Flarial.Runtime.Services;
 
 namespace Flarial.Runtime.Identity;
@@ -60,18 +59,20 @@ public static class AccountManager
             using var document = await JsonDocument.ParseAsync(stream);
 
             var user = document.RootElement.GetProperty("user");
+            var entitlements = document.RootElement.GetProperty("entitlements");
 
             var avatarUrl = user.GetProperty("avatar_url").GetString();
             var displayName = user.GetProperty("display_name").GetString()!;
 
-            // All client channels are treated as available here; the server's
-            // entitlement object is no longer consulted for UI or delivery state.
+            var beta = entitlements.GetProperty("beta");
+            var flarialPlus = entitlements.GetProperty("flarial_plus");
+
             return new(new()
             {
                 AvatarUrl = avatarUrl,
                 DisplayName = displayName,
-                HasBetaAccess = true,
-                HasFlarialPlus = true,
+                HasBetaAccess = beta.GetProperty("active").GetBoolean(),
+                HasFlarialPlus = flarialPlus.GetProperty("active").GetBoolean(),
             });
         }
         catch { _ = LogoutAsync(); throw; }
@@ -80,8 +81,6 @@ public static class AccountManager
 
     internal static async Task<string?> GetAccessTokenAsync()
     {
-        if (ClientAccess.AccessToken is { } token) return token;
-
         await s_semaphore.WaitAsync(); try
         {
             return await FetchAccessTokenAsync();

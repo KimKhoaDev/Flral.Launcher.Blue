@@ -59,31 +59,6 @@
                     </Border>
 
                     <Border Classes="Card">
-                        <StackPanel Spacing="10">
-                            <TextBlock Classes="CardTitle" Text="Client sources"/>
-
-                            <StackPanel>
-                                <TextBlock Classes="FieldLabel" Text="Client access token"/>
-                                <TextBox PasswordChar="*" PlaceholderText="Use the signed-in account when empty" Text="{Binding ClientAccessToken, Mode=TwoWay}"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Classes="FieldLabel" Text="Release DLL URL"/>
-                                <TextBox PlaceholderText="Built-in CDN when empty" Text="{Binding ReleaseDllUrl, Mode=TwoWay}"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Classes="FieldLabel" Text="Beta DLL URL"/>
-                                <TextBox PlaceholderText="Built-in API when empty" Text="{Binding BetaDllUrl, Mode=TwoWay}"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Classes="FieldLabel" Text="Alpha DLL URL"/>
-                                <TextBox PlaceholderText="Built-in API when empty" Text="{Binding AlphaDllUrl, Mode=TwoWay}"/>
-                            </StackPanel>
-                            <TextBlock Classes="Error" Text="{Binding ClientAccessError}" IsVisible="{Binding ClientAccessError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <TextBlock Classes="Hint" Text="Empty addresses use the built-in channels. A custom address is fetched directly, without a token."/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Classes="Card">
                         <StackPanel Spacing="4">
                             <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Privacy"/>
                             <rows:SettingRow Title="Send launcher analytics" Description="Share anonymous usage data with the Flarial servers.">

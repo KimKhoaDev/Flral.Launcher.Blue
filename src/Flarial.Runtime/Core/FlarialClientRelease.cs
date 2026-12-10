@@ -13,7 +13,6 @@ public sealed class FlarialClientRelease : FlarialClient.Public<FlarialClientRel
     private protected override string FileName => "Flarial.Client.Release.dll";
     private protected override string HashesUri => $"{ServerEndpoints.CdnBaseUrl}/dll_hashes.json";
     private protected override string DownloadUri => $"{ServerEndpoints.CdnBaseUrl}/dll/latest.dll";
-    private protected override string? OverrideDownloadUri => ClientAccess.ReleaseDllUrl;
 
     async Task<string> GetLocalHashAsync()
     {
@@ -40,7 +39,7 @@ public sealed class FlarialClientRelease : FlarialClient.Public<FlarialClientRel
 
     private protected override async Task<bool> OnDownloadAsync<T>(T progress)
     {
-        await HttpService.DownloadAsync(EffectiveDownloadUri, FileName, progress);
+        await HttpService.DownloadAsync(DownloadUri, FileName, progress);
         return true;
     }
 }

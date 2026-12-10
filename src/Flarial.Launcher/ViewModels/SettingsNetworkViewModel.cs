@@ -22,7 +22,6 @@ public sealed partial class SettingsNetworkViewModel : ViewModelBase
     [Reactive] string _apiServerError = string.Empty;
     [Reactive] string _downloadLinksError = string.Empty;
     [Reactive] string _userAgentError = string.Empty;
-    [Reactive] string _clientAccessError = string.Empty;
 
     [Reactive] string _connectionStatus = "Not tested yet";
     [Reactive] bool _isTesting;
@@ -86,69 +85,6 @@ public sealed partial class SettingsNetworkViewModel : ViewModelBase
         }
     } = string.Empty;
 
-    public string ClientAccessToken
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            _settings.ClientAccessToken = value?.Trim() ?? string.Empty;
-            _settings.ApplyServerEndpoints();
-        }
-    } = string.Empty;
-
-    public string ReleaseDllUrl
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            if (!ValidateDllUrl(value)) return;
-
-            _settings.ReleaseDllUrl = value?.Trim() ?? string.Empty;
-            _settings.ApplyServerEndpoints();
-        }
-    } = string.Empty;
-
-    public string BetaDllUrl
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            if (!ValidateDllUrl(value)) return;
-
-            _settings.BetaDllUrl = value?.Trim() ?? string.Empty;
-            _settings.ApplyServerEndpoints();
-        }
-    } = string.Empty;
-
-    public string AlphaDllUrl
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            if (!ValidateDllUrl(value)) return;
-
-            _settings.AlphaDllUrl = value?.Trim() ?? string.Empty;
-            _settings.ApplyServerEndpoints();
-        }
-    } = string.Empty;
-
-    bool ValidateDllUrl(string? value)
-    {
-        var trimmed = value?.Trim() ?? string.Empty;
-        if (trimmed.Length > 0 && !IsValidUrl(trimmed))
-        {
-            ClientAccessError = "DLL URLs must be full http:// or https:// addresses. The previous value is still in use.";
-            return false;
-        }
-
-        ClientAccessError = string.Empty;
-        return true;
-    }
-
     public bool AnalyticsEnabled
     {
         get;
@@ -171,10 +107,6 @@ public sealed partial class SettingsNetworkViewModel : ViewModelBase
         ApiServerUrl = _settings.ApiServerUrl;
         DownloadLinksUrl = _settings.DownloadLinksUrl;
         CustomUserAgent = _settings.CustomUserAgent;
-        ClientAccessToken = _settings.ClientAccessToken;
-        ReleaseDllUrl = _settings.ReleaseDllUrl;
-        BetaDllUrl = _settings.BetaDllUrl;
-        AlphaDllUrl = _settings.AlphaDllUrl;
         AnalyticsEnabled = _settings.AnalyticsEnabled;
 
         TestConnection = ReactiveCommand.CreateFromTask(OnTestConnectionAsync);
@@ -213,10 +145,6 @@ public sealed partial class SettingsNetworkViewModel : ViewModelBase
     public void Reset()
     {
         OnResetServers();
-        ClientAccessToken = string.Empty;
-        ReleaseDllUrl = string.Empty;
-        BetaDllUrl = string.Empty;
-        AlphaDllUrl = string.Empty;
         AnalyticsEnabled = false;
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Text.Json.Serialization;
-using Flarial.Runtime.Core;
 using Flarial.Runtime.Services;
 
 using Flarial.Launcher.Types;
@@ -31,14 +30,6 @@ public sealed class AppSettings
     public string CustomBadgeText { get; set; } = "Flarial+";
 
     public string CustomUserAgent { get; set; } = ServerEndpoints.DefaultUserAgent;
-
-    public string ClientAccessToken { get; set; } = string.Empty;
-
-    public string ReleaseDllUrl { get; set; } = string.Empty;
-
-    public string BetaDllUrl { get; set; } = string.Empty;
-
-    public string AlphaDllUrl { get; set; } = string.Empty;
 
     public bool PromotionsEnabled { get; set; } = true;
 
@@ -76,11 +67,8 @@ public sealed class AppSettings
 
     public string LastLaunchBuild { get; set; } = string.Empty;
 
-    internal void ApplyServerEndpoints()
-    {
+    internal void ApplyServerEndpoints() =>
         ServerEndpoints.Apply(CdnServerUrl, ApiServerUrl, DownloadLinksUrl, PromotionsEnabled, AnalyticsEnabled, CustomUserAgent);
-        ClientAccess.Apply(ClientAccessToken, ReleaseDllUrl, BetaDllUrl, AlphaDllUrl);
-    }
 
     public string? CustomDllPath
     {
