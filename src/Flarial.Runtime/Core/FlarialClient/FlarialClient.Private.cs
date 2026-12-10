@@ -38,8 +38,15 @@ partial class FlarialClient
 
         private protected override async Task<bool> OnDownloadAsync<T>(T progress)
         {
+            // A custom URL is a plain mirror: no entitlement token is sent.
+            if (OverrideDownloadUri is not null)
+            {
+                await HttpService.DownloadAsync(EffectiveDownloadUri, FileName, progress);
+                return true;
+            }
+
             var token = await AccountManager.GetAccessTokenAsync();
-            
+
             using HttpRequestMessage request = new(HttpMethod.Post, DownloadUri);
             request.Headers.Authorization = new("Bearer", token);
 
