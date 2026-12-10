@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Flarial.Launcher.Dialogs.Metadata;
-using Flarial.Launcher.Views;
 using Flarial.Runtime.Game;
 using Flarial.Runtime.Versions;
 using ReactiveUI;
@@ -34,7 +33,7 @@ public sealed partial class VersionItemViewModel : ViewModelBase, IProgress<(int
     public bool IsInstalled => State is VersionItemState.Installed;
     public bool IsNotInstalled => State is VersionItemState.NotInstalled;
 
-    readonly MainWindow _mainWindow;
+    readonly Window _mainWindow;
     readonly VersionItem _versionItem;
     readonly SettingsVersionsViewModel _settingsVersionsViewModel;
 
@@ -60,7 +59,7 @@ public sealed partial class VersionItemViewModel : ViewModelBase, IProgress<(int
         var applicationLifetime = (IClassicDesktopStyleApplicationLifetime)application.ApplicationLifetime!;
 
         _versionItem = versionItem;
-        _mainWindow = (MainWindow)applicationLifetime.MainWindow!;
+        _mainWindow = (Window)applicationLifetime.MainWindow!;
         _settingsVersionsViewModel = mainWindowViewModel.SettingsViewModel.SettingsVersionsViewModel;
 
         _installVersionDialog = new(versionItem);

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Flarial.Launcher.ViewModels;
-using Flarial.Launcher.Views;
 
 namespace Flarial.Launcher.Dialogs;
 
@@ -41,7 +41,8 @@ abstract class MessageDialog
         var application = Application.Current!;
         var lifetime = (IClassicDesktopStyleApplicationLifetime)application.ApplicationLifetime!;
 
-        var view = (MainWindow)lifetime.MainWindow!;
+        // Any interface style can own the dialog; all of them share the same view-model.
+        var view = (Window)lifetime.MainWindow!;
         var model = (MainWindowViewModel)view.DataContext!;
         var key = await model.ShowMessageBoxAsync(Title, Message, _buttons.Keys);
 
