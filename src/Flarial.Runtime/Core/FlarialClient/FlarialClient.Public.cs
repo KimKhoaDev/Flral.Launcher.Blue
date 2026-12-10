@@ -36,7 +36,7 @@ partial class FlarialClient
 
         private protected override async Task<bool> OnDownloadAsync<T>(T progress)
         {
-            await HttpService.DownloadAsync(DownloadUri, FileName, progress);
+            await HttpService.DownloadAsync(EffectiveDownloadUri, FileName, progress);
             return true;
         }
     }

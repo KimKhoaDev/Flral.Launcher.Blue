@@ -27,6 +27,11 @@ public abstract partial class FlarialClient
     private protected abstract string HashesUri { get; }
     private protected abstract string DownloadUri { get; }
 
+    // A custom URL replaces the channel endpoint entirely; no server hash applies to it.
+    private protected virtual string? OverrideDownloadUri => null;
+
+    private protected string EffectiveDownloadUri => OverrideDownloadUri ?? DownloadUri;
+
     private protected abstract Task<bool> VerifyAsync();
     private protected abstract Task<bool> OnDownloadAsync<T>(T progress) where T : IProgress<int>;
 
@@ -80,7 +85,8 @@ public abstract partial class FlarialClient
 
     public async Task<bool> DownloadAsync<T>(T progress) where T : IProgress<int>
     {
-        if (await VerifyAsync())
+        // A custom DLL has no published hash, so always refresh it when updates are enabled.
+        if (OverrideDownloadUri is null && await VerifyAsync())
             return true;
 
         try { File.Delete(FileName); }
