@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -38,14 +39,33 @@ partial class FlarialClient
 
         private protected override async Task<bool> OnDownloadAsync<T>(T progress)
         {
-            // A custom URL is a plain mirror: no entitlement token is sent.
+            var token = await AccountManager.GetAccessTokenAsync();
+
+            // Custom mirrors may be plain GET endpoints, while the API channels
+            // require a token POST. Try POST first, then fall back on 405.
             if (OverrideDownloadUri is not null)
             {
-                await HttpService.DownloadAsync(EffectiveDownloadUri, FileName, progress);
+                using var custom = new HttpRequestMessage(HttpMethod.Post, EffectiveDownloadUri);
+                custom.Headers.Authorization = new("Bearer", token);
+
+                using var customResponse = await HttpService.SendAsync(custom);
+                if (customResponse.StatusCode is HttpStatusCode.MethodNotAllowed)
+                {
+                    using var fallback = new HttpRequestMessage(HttpMethod.Get, EffectiveDownloadUri);
+                    fallback.Headers.Authorization = new("Bearer", token);
+
+                    using var fallbackResponse = await HttpService.SendAsync(fallback);
+                    if (!fallbackResponse.IsSuccessStatusCode) return false;
+
+                    await fallbackResponse.DownloadAsync(FileName, progress);
+                    return true;
+                }
+
+                if (!customResponse.IsSuccessStatusCode) return false;
+
+                await customResponse.DownloadAsync(FileName, progress);
                 return true;
             }
-
-            var token = await AccountManager.GetAccessTokenAsync();
 
             using HttpRequestMessage request = new(HttpMethod.Post, DownloadUri);
             request.Headers.Authorization = new("Bearer", token);
