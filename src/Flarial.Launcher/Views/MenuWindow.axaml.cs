@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Flarial.Launcher.Management;
 using Flarial.Launcher.Types;
 using Flarial.Launcher.ViewModels;
 using ReactiveUI;
@@ -16,9 +20,15 @@ public sealed partial class MenuWindow : Window
 {
     readonly List<IDisposable> _subscriptions = [];
 
+    bool _busy;
+
     public MenuWindow()
     {
         InitializeComponent();
+
+        MainScreen.RenderTransform = new TranslateTransform();
+        SectionScreen.RenderTransform = new TranslateTransform();
+        SectionPages.RenderTransform = new TranslateTransform();
 
         MainWindow.ToolTipLayerInstance = ToolTipLayer;
         WindowDecorations = WindowDecorations.None;
@@ -59,29 +69,71 @@ public sealed partial class MenuWindow : Window
         ((MainWindowViewModel)DataContext!).OnLoaded();
     }
 
-    void OnSettingsClick(object? sender, RoutedEventArgs args) => ShowSection(settings: true);
+    async void OnSettingsClick(object? sender, RoutedEventArgs args) => await ShowSectionAsync(settings: true);
 
-    void OnExtrasClick(object? sender, RoutedEventArgs args) => ShowSection(settings: false);
+    async void OnExtrasClick(object? sender, RoutedEventArgs args) => await ShowSectionAsync(settings: false);
 
-    void OnBackClick(object? sender, RoutedEventArgs args)
+    async void OnBackClick(object? sender, RoutedEventArgs args)
     {
-        SectionScreen.IsVisible = false;
-        MainScreen.IsVisible = true;
+        if (_busy) return;
+        _busy = true;
+
+        try
+        {
+            // The section slides out to the right while the menu slides back in from the left.
+            if (UiTransitions.Enabled)
+                await UiTransitions.MoveAsync(SectionScreen, 1, 0, 0, 40, 0, 0, 160, new CubicEaseIn());
+
+            SectionScreen.IsVisible = false;
+            MainScreen.IsVisible = true;
+
+            if (UiTransitions.Enabled)
+                await UiTransitions.MoveAsync(MainScreen, 0, 1, -40, 0, 0, 0, 260, new CubicEaseOut());
+            else
+                UiTransitions.Reset(MainScreen);
+        }
+        finally { _busy = false; }
     }
 
     void OnTabClick(object? sender, RoutedEventArgs args)
     {
-        if (sender is Control { Tag: string page }) ShowPage(page);
+        if (sender is not Control { Tag: string page }) return;
+
+        ShowPage(page);
+
+        if (UiTransitions.Enabled)
+            _ = UiTransitions.MoveAsync(SectionPages, 0, 1, 0, 0, 16, 0, 230, new CubicEaseOut());
     }
 
-    void ShowSection(bool settings)
+    async Task ShowSectionAsync(bool settings)
     {
-        MainScreen.IsVisible = false;
-        SectionScreen.IsVisible = true;
+        if (_busy) return;
+        _busy = true;
 
+        try
+        {
+            // The menu slides out to the left while the section arrives from the right.
+            if (UiTransitions.Enabled)
+                await UiTransitions.MoveAsync(MainScreen, 1, 0, 0, -40, 0, 0, 160, new CubicEaseIn());
+
+            MainScreen.IsVisible = false;
+            PrepareSection(settings);
+            SectionScreen.IsVisible = true;
+
+            if (UiTransitions.Enabled)
+                await UiTransitions.MoveAsync(SectionScreen, 0, 1, 40, 0, 0, 0, 260, new CubicEaseOut());
+            else
+                UiTransitions.Reset(SectionScreen);
+        }
+        finally { _busy = false; }
+    }
+
+    void PrepareSection(bool settings)
+    {
         SectionTitle.Text = settings ? "Settings" : "Extras";
         SettingsTabs.IsVisible = settings;
         ExtrasTabs.IsVisible = !settings;
+        UiTransitions.Reset(SectionPages);
 
         if (settings)
         {

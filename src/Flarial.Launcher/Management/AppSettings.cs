@@ -55,6 +55,8 @@ public sealed class AppSettings
 
     public InterfaceStyle InterfaceStyle { get; set; } = InterfaceStyle.Sidebar;
 
+    public string HeadSkinPath { get; set; } = string.Empty;
+
     public bool ShowBackgroundArt { get; set; } = true;
 
     public bool ShowToasts { get; set; } = true;

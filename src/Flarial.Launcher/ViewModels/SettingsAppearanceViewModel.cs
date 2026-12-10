@@ -1,16 +1,22 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Flarial.Launcher.Controls.PlayerHead;
 using Flarial.Launcher.Types;
 using Flarial.Launcher.Management;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using ReactiveUI.SourceGenerators;
 
 namespace Flarial.Launcher.ViewModels;
 
-public sealed class SettingsAppearanceViewModel : ViewModelBase
+public sealed partial class SettingsAppearanceViewModel : ViewModelBase
 {
     const int MinOpacityPercent = 50;
     const int MaxOpacityPercent = 100;
@@ -95,6 +101,18 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
         _ => "Sidebar",
     };
 
+    [Reactive] string _headSkinStatus = string.Empty;
+
+    static readonly FilePickerOpenOptions s_skinPicker = new()
+    {
+        Title = "Choose a Minecraft skin",
+        AllowMultiple = false,
+        FileTypeFilter = [new("Skin image (64x64 or 64x32 PNG)") { Patterns = ["*.png"] }]
+    };
+
+    public ReactiveCommand<RxVoid, RxVoid> ChooseHeadSkin { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ResetHeadSkin { get; }
+
     public ReactiveCommand<InterfaceStyle, RxVoid> SwitchInterface { get; }
 
     public ReactiveCommand<RxVoid, RxVoid> IncreaseOpacity { get; }
@@ -104,6 +122,9 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
     {
         // Deferred: the window that raised the click is the one being replaced.
         SwitchInterface = ReactiveCommand.Create<InterfaceStyle>(RequestInterface);
+        ChooseHeadSkin = ReactiveCommand.CreateFromTask(OnChooseHeadSkinAsync);
+        ResetHeadSkin = ReactiveCommand.Create(OnResetHeadSkin);
+        UpdateHeadSkinStatus();
 
         IncreaseOpacity = ReactiveCommand.Create(() => { WindowOpacityPercent += OpacityStep; });
         DecreaseOpacity = ReactiveCommand.Create(() => { WindowOpacityPercent -= OpacityStep; });
@@ -114,6 +135,35 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
         PromotionsEnabled = _settings.PromotionsEnabled;
         AlwaysOnTop = _settings.AlwaysOnTop;
         WindowOpacityPercent = (int)Math.Round(Math.Clamp(_settings.WindowOpacity, 0.5, 1.0) * 100);
+    }
+
+    void UpdateHeadSkinStatus() => HeadSkinStatus = string.IsNullOrWhiteSpace(_settings.HeadSkinPath)
+        ? "Using the default head. Pick a skin PNG to show your own."
+        : $"Using {Path.GetFileName(_settings.HeadSkinPath)}";
+
+    async Task OnChooseHeadSkinAsync()
+    {
+        if (MainWindow is not { } window) return;
+
+        var files = await window.StorageProvider.OpenFilePickerAsync(s_skinPicker);
+        if (!files.Any()) return;
+
+        var path = files[0].TryGetLocalPath();
+        if (path is null || !PlayerHeadSkin.TrySet(path))
+        {
+            HeadSkinStatus = "That file is not a 64x64 or 64x32 skin PNG.";
+            return;
+        }
+
+        _settings.HeadSkinPath = path;
+        UpdateHeadSkinStatus();
+    }
+
+    void OnResetHeadSkin()
+    {
+        PlayerHeadSkin.TrySet(null);
+        _settings.HeadSkinPath = string.Empty;
+        UpdateHeadSkinStatus();
     }
 
     public void RequestInterface(InterfaceStyle style) =>
@@ -127,5 +177,6 @@ public sealed class SettingsAppearanceViewModel : ViewModelBase
         PromotionsEnabled = true;
         AlwaysOnTop = false;
         WindowOpacityPercent = MaxOpacityPercent;
+        OnResetHeadSkin();
     }
 }

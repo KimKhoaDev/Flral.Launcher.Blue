@@ -1,5 +1,7 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -43,7 +45,7 @@ public sealed partial class App : Application
     }
 
     /// <summary>Swaps the window for another interface style. All styles share the same view-models, so nothing restarts.</summary>
-    public void SwitchInterface(InterfaceStyle style)
+    public async void SwitchInterface(InterfaceStyle style)
     {
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { DataContext: MainWindowViewModel viewModel } previous } lifetime) return;
         if (Settings.InterfaceStyle == style) return;
@@ -62,9 +64,22 @@ public sealed partial class App : Application
         }
         catch { window.WindowStartupLocation = WindowStartupLocation.CenterScreen; }
 
+        var finalOpacity = window.Opacity;
+        var animated = UiTransitions.Enabled;
+        if (animated) window.Opacity = 0;
+
         // Reassign first so closing the previous window is not treated as closing the main window.
         lifetime.MainWindow = window;
         window.Show();
+
+        if (animated)
+        {
+            // Crossfade: the new window rises while the old one fades out underneath it.
+            await Task.WhenAll(
+                UiTransitions.FadeWindowAsync(window, 0, finalOpacity, 240, new CubicEaseOut()),
+                UiTransitions.FadeWindowAsync(previous, previous.Opacity, 0, 170, new CubicEaseIn()));
+        }
+
         previous.Close();
     }
 }

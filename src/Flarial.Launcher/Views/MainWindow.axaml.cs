@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Avalonia;
-using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
+using Avalonia.Media;
 using Flarial.Launcher.Management;
 using Flarial.Launcher.Types;
 using Flarial.Launcher.ViewModels;
@@ -20,28 +19,10 @@ public sealed partial class MainWindow : Window
 {
     public static Canvas? ToolTipLayerInstance { get; internal set; }
 
-    static readonly Animation s_pageFadeIn = new()
-    {
-        Duration = TimeSpan.FromMilliseconds(160),
-        Easing = new QuadraticEaseOut(),
-        FillMode = FillMode.Forward,
-        Children =
-        {
-            new KeyFrame
-            {
-                Cue = new Cue(0),
-                Setters = { new Setter(OpacityProperty, 0.0) }
-            },
-            new KeyFrame
-            {
-                Cue = new Cue(1),
-                Setters = { new Setter(OpacityProperty, 1.0) }
-            }
-        }
-    };
-
     readonly AppSettings _settings;
     readonly List<IDisposable> _subscriptions = [];
+
+    int _pageIndex;
     readonly (RadioButton Button, PageTransitions Page)[] _navigation;
 
     public MainWindow()
@@ -61,6 +42,7 @@ public sealed partial class MainWindow : Window
             (NavTools, PageTransitions.ToolsPage),
         ];
 
+        PageHost.RenderTransform = new TranslateTransform();
         ToolTipLayerInstance = ToolTipLayer;
         WindowDecorations = WindowDecorations.None;
         //ExtendClientAreaToDecorationsHint = true;
@@ -109,16 +91,25 @@ public sealed partial class MainWindow : Window
     void OnPageChanged(PageTransitions page)
     {
         // Keeps the sidebar highlight correct when a page is opened from somewhere other than the sidebar.
-        foreach (var (button, target) in _navigation)
-            button.IsChecked = target == page;
-
-        if (_settings.PerformanceMode)
+        var index = 0;
+        for (var i = 0; i < _navigation.Length; i++)
         {
-            PageHost.Opacity = 1;
+            var (button, target) = _navigation[i];
+            button.IsChecked = target == page;
+            if (target == page) index = i;
+        }
+
+        // Content enters from the direction of travel: pages lower in the sidebar rise up, higher ones drop in.
+        var direction = index >= _pageIndex ? 1 : -1;
+        _pageIndex = index;
+
+        if (!UiTransitions.Enabled)
+        {
+            UiTransitions.Reset(PageHost);
             return;
         }
 
-        _ = s_pageFadeIn.RunAsync(PageHost);
+        _ = UiTransitions.MoveAsync(PageHost, 0, 1, 0, 0, 22 * direction, 0, 280, new CubicEaseOut());
     }
 
     void OnLoaded(object? sender, RoutedEventArgs args)

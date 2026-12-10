@@ -48,6 +48,18 @@
 
                     <Border Classes="Card">
                         <StackPanel Spacing="4">
+                            <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Menu interface"/>
+                            <rows:SettingRow Title="Player head skin" Description="{Binding HeadSkinStatus}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button Classes="GenericButton" CornerRadius="7.5" FontSize="13" Content="Browse" Command="{Binding ChooseHeadSkin}"/>
+                                    <Button Classes="GenericButton" CornerRadius="7.5" FontSize="13" Content="Default" Command="{Binding ResetHeadSkin}"/>
+                                </StackPanel>
+                            </rows:SettingRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card">
+                        <StackPanel Spacing="4">
                             <TextBlock Classes="CardTitle" Margin="0,0,0,6" Text="Window"/>
                             <rows:SettingRow Title="Always on top" Description="Keep the launcher above other windows.">
                                 <ToggleButton IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
