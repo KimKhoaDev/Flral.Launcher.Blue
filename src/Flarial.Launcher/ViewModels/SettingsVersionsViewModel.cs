@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Avalonia.Collections;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -14,6 +15,9 @@ public sealed partial class SettingsVersionsViewModel : ViewModelBase
 
     [Reactive]
     AvaloniaList<VersionItemViewModel> _versions = [];
+
+    /// <summary>The rows actually shown. The list is virtualised, so changing it only realises what is on screen.</summary>
+    public AvaloniaList<VersionItemViewModel> FilteredVersions { get; } = [];
 
     [Reactive]
     string _searchText = string.Empty;
@@ -32,21 +36,28 @@ public sealed partial class SettingsVersionsViewModel : ViewModelBase
 
     public void RefreshFilter() => ApplyFilter();
 
-    /// <summary>Hides non-matching rows instead of rebuilding them, so typing stays cheap.</summary>
     void ApplyFilter()
     {
         var query = SearchText?.Trim() ?? string.Empty;
         var total = Versions.Count;
-        var visible = 0;
 
+        List<VersionItemViewModel> matches = new(total);
         foreach (var item in Versions)
+            if (query.Length is 0 || item.Version.Contains(query, StringComparison.OrdinalIgnoreCase))
+                matches.Add(item);
+
+        // Skip the rebuild when nothing changed (for example repeated notifications while typing).
+        var unchanged = matches.Count == FilteredVersions.Count;
+        for (var index = 0; unchanged && index < matches.Count; index++)
+            unchanged = ReferenceEquals(matches[index], FilteredVersions[index]);
+
+        if (!unchanged)
         {
-            var match = query.Length is 0 || item.Version.Contains(query, StringComparison.OrdinalIgnoreCase);
-            item.IsVisibleInList = match;
-            if (match) visible++;
+            FilteredVersions.Clear();
+            FilteredVersions.AddRange(matches);
         }
 
-        HasNoResults = total > 0 && visible is 0;
-        Summary = total is 0 ? "Loading versions..." : $"{visible} of {total} versions";
+        HasNoResults = total > 0 && matches.Count is 0;
+        Summary = total is 0 ? "Loading versions..." : $"{matches.Count} of {total} versions";
     }
 }

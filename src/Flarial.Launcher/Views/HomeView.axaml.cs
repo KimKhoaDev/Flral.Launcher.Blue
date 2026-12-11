@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Flarial.Runtime.Services;
 using Flarial.Runtime.Unmanaged;
@@ -20,9 +21,26 @@ public sealed partial class HomeView : UserControl
     // The page view is rebuilt on every visit, so loaded banners are kept for the lifetime of the app.
     static List<(Promotion Promotion, byte[] Bytes)>? s_loaded;
 
+    // The artwork is 3170x1420 but is shown in a 656x226 card; decoding it at full size wasted memory and time.
+    static Bitmap? s_hero;
+
     public HomeView()
     {
         InitializeComponent();
+
+        if (s_hero is { } hero) HeroImage.Source = hero;
+        else
+            _ = Task.Run(() =>
+            {
+                using var stream = AssetLoader.Open(new Uri("avares://Flarial.Launcher/Resources/background.webp"));
+                var decoded = Bitmap.DecodeToWidth(stream, 960, BitmapInterpolationMode.HighQuality);
+
+                Dispatcher.Post(() =>
+                {
+                    s_hero ??= decoded;
+                    HeroImage.Source = s_hero;
+                }, DispatcherPriority.Background);
+            });
     }
 
     void OnInitialized(object? sender, EventArgs args)

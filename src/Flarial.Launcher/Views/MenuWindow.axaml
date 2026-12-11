@@ -94,24 +94,12 @@
                 </Grid>
 
                 <Grid Grid.Row="2" x:Name="SectionPages">
-                    <Panel x:Name="PageGeneral" IsVisible="False">
-                        <views:SettingsGeneralView DataContext="{Binding SettingsViewModel.SettingsGeneralViewModel}"/>
-                    </Panel>
-                    <Panel x:Name="PageLaunch" IsVisible="False">
-                        <views:SettingsLaunchView DataContext="{Binding SettingsViewModel.SettingsLaunchViewModel}"/>
-                    </Panel>
-                    <Panel x:Name="PageAppearance" IsVisible="False">
-                        <views:SettingsAppearanceView DataContext="{Binding SettingsViewModel.SettingsAppearanceViewModel}"/>
-                    </Panel>
-                    <Panel x:Name="PageNetwork" IsVisible="False">
-                        <views:SettingsNetworkView DataContext="{Binding SettingsViewModel.SettingsNetworkViewModel}"/>
-                    </Panel>
-                    <Panel x:Name="PageVersions" IsVisible="False">
-                        <views:SettingsVersionsView DataContext="{Binding SettingsViewModel.SettingsVersionsViewModel}"/>
-                    </Panel>
-                    <Panel x:Name="PageTools" IsVisible="False">
-                        <views:SettingsToolsView DataContext="{Binding SettingsViewModel.SettingsToolsViewModel}"/>
-                    </Panel>
+                    <Panel x:Name="PageGeneral" IsVisible="False"/>
+                    <Panel x:Name="PageLaunch" IsVisible="False"/>
+                    <Panel x:Name="PageAppearance" IsVisible="False"/>
+                    <Panel x:Name="PageNetwork" IsVisible="False"/>
+                    <Panel x:Name="PageVersions" IsVisible="False"/>
+                    <Panel x:Name="PageTools" IsVisible="False"/>
                 </Grid>
             </Grid>
 

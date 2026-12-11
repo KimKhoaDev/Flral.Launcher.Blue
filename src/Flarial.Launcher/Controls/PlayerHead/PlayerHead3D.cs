@@ -28,12 +28,13 @@ public sealed class PlayerHead3D : Control
     DateTime _lastPointer = DateTime.MinValue;
     DateTime _lastTick = DateTime.UtcNow;
     bool _animated;
+    bool _attached;
     TopLevel? _topLevel;
 
     public PlayerHead3D()
     {
         IsHitTestVisible = false;
-        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, OnTick);
+        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Render, OnTick);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -46,18 +47,33 @@ public sealed class PlayerHead3D : Control
         _animated = !((App)Application.Current!).Settings.PerformanceMode;
         _topLevel = TopLevel.GetTopLevel(this);
 
-        if (_animated)
+        _attached = true;
+        if (_animated) _topLevel?.AddHandler(PointerMovedEvent, OnPointerMoved, handledEventsToo: true);
+
+        UpdateTimer();
+        InvalidateVisual();
+    }
+
+    // The timer only runs while the head can actually be seen, so a hidden menu screen costs nothing.
+    void UpdateTimer()
+    {
+        if (_animated && _attached && IsEffectivelyVisible)
         {
-            _topLevel?.AddHandler(PointerMovedEvent, OnPointerMoved, handledEventsToo: true);
             _lastTick = DateTime.UtcNow;
             _timer.Start();
         }
+        else _timer.Stop();
+    }
 
-        InvalidateVisual();
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsEffectivelyVisibleProperty) UpdateTimer();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _attached = false;
         _timer.Stop();
         PlayerHeadSkin.Changed -= OnSkinChanged;
         _topLevel?.RemoveHandler(PointerMovedEvent, OnPointerMoved);
@@ -87,9 +103,6 @@ public sealed class PlayerHead3D : Control
 
     void OnTick(object? sender, EventArgs e)
     {
-        // Menu screens are hidden by visibility, so skip the work while the head is not on screen.
-        if (!IsEffectivelyVisible) { _lastTick = DateTime.UtcNow; return; }
-
         var now = DateTime.UtcNow;
         var dt = Math.Min((now - _lastTick).TotalSeconds, 0.1);
         _lastTick = now;
@@ -102,9 +115,14 @@ public sealed class PlayerHead3D : Control
         }
 
         var blend = 1 - Math.Exp(-dt * 7);
-        _yaw += (_targetYaw - _yaw) * blend;
-        _pitch += (_targetPitch - _pitch) * blend;
+        var yaw = _yaw + (_targetYaw - _yaw) * blend;
+        var pitch = _pitch + (_targetPitch - _pitch) * blend;
 
+        // Nothing to redraw once the head has settled.
+        if (Math.Abs(yaw - _yaw) < 1e-4 && Math.Abs(pitch - _pitch) < 1e-4) return;
+
+        _yaw = yaw;
+        _pitch = pitch;
         InvalidateVisual();
     }
 
@@ -131,6 +149,11 @@ public sealed class PlayerHead3D : Control
         new((-1, -1, 1), (1, -1, 1), (-1, -1, -1), PlayerHeadSkin.BottomX, PlayerHeadSkin.BottomY, 48, 0),
     ];
 
+    static readonly IBrush s_shadow = new ImmutableSolidColorBrush(Color.FromArgb(70, 0, 0, 0));
+    static readonly IBrush?[] s_shades = new IBrush?[256];
+
+    static IBrush ShadeBrush(byte alpha) => s_shades[alpha] ??= new ImmutableSolidColorBrush(Color.FromArgb(alpha, 0, 0, 0));
+
     (double X, double Y, double Z) Rotate((double X, double Y, double Z) p)
     {
         var (sy, cy) = Math.SinCos(_yaw);
@@ -155,7 +178,7 @@ public sealed class PlayerHead3D : Control
         var scale = Math.Min(width, height) * 0.29;
 
         // Soft ground shadow under the head.
-        context.DrawEllipse(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), null,
+        context.DrawEllipse(s_shadow, null,
             new Point(width / 2, height * 0.9), width * 0.26, height * 0.045);
 
         DrawLayer(context, skin, centre, scale, 1.0, hat: false);
@@ -204,7 +227,7 @@ public sealed class PlayerHead3D : Control
                 var light = Math.Max(0, nx * -0.35 + ny * 0.62 + nz * 0.70);
                 var shade = (byte)Math.Clamp((1 - (0.50 + 0.50 * light)) * 255, 0, 255);
                 if (shade > 0)
-                    context.DrawRectangle(new SolidColorBrush(Color.FromArgb(shade, 0, 0, 0)), null, new Rect(0, 0, 8, 8));
+                    context.DrawRectangle(ShadeBrush(shade), null, new Rect(0, 0, 8, 8));
             }
         }
     }

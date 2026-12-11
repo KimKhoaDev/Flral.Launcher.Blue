@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -58,12 +59,24 @@ public sealed class SettingsToolsViewModel : ViewModelBase
     }
 
     /// <summary>Rebuilds the system checklist. Each probe is isolated so one failure cannot hide the others.</summary>
-    public void RefreshStatus()
+    public void RefreshStatus() => _ = RefreshStatusAsync();
+
+    async Task RefreshStatusAsync()
     {
+        // Process and package probes can take a moment, so they run off the UI thread.
+        var registry = _mainWindowViewModel.VersionRegistry;
+        var entries = await Task.Run(() => BuildStatus(registry));
+
         Status.Clear();
+        foreach (var entry in entries) Status.Add(entry);
+    }
+
+    List<StatusEntry> BuildStatus(VersionRegistry? registry)
+    {
+        List<StatusEntry> entries = [];
 
         var gamingServices = Probe(static () => GamingServices.IsInstalled);
-        Status.Add(gamingServices switch
+        entries.Add(gamingServices switch
         {
             true => new StatusEntry("Gaming Services", "Installed", StatusLevel.Ok),
             false => new StatusEntry("Gaming Services", "Missing. Required to launch.", StatusLevel.Problem),
@@ -73,29 +86,28 @@ public sealed class SettingsToolsViewModel : ViewModelBase
         var installed = Probe(static () => Minecraft.IsInstalled);
         if (installed is true)
         {
-            Status.Add(new StatusEntry("Minecraft", Probe(static () => VersionRegistry.InstalledVersion) ?? "Version unknown", StatusLevel.Ok));
+            entries.Add(new StatusEntry("Minecraft", Probe(static () => VersionRegistry.InstalledVersion) ?? "Version unknown", StatusLevel.Ok));
 
             var sideloaded = Probe(static () => Minecraft.IsSideloaded);
-            Status.Add(sideloaded switch
+            entries.Add(sideloaded switch
             {
                 true => new StatusEntry("Package type", "Sideloaded", StatusLevel.Warning),
                 false => new StatusEntry("Package type", "Microsoft Store", StatusLevel.Ok),
                 _ => new StatusEntry("Package type", "Could not be checked", StatusLevel.Warning),
             });
 
-            var registry = _mainWindowViewModel.VersionRegistry;
             var supported = registry is null ? (bool?)null : Probe(() => registry.IsSupported);
-            Status.Add(supported switch
+            entries.Add(supported switch
             {
                 true => new StatusEntry("Version support", "Supported by Flarial", StatusLevel.Ok),
                 false => new StatusEntry("Version support", "Unsupported version", StatusLevel.Problem),
                 _ => new StatusEntry("Version support", "Waiting for the version list", StatusLevel.Warning),
             });
         }
-        else Status.Add(new StatusEntry("Minecraft", installed is false ? "Not installed" : "Could not be checked", installed is false ? StatusLevel.Problem : StatusLevel.Warning));
+        else entries.Add(new StatusEntry("Minecraft", installed is false ? "Not installed" : "Could not be checked", installed is false ? StatusLevel.Problem : StatusLevel.Warning));
 
         var running = Probe(static () => Minecraft.IsRunning);
-        Status.Add(running switch
+        entries.Add(running switch
         {
             true => new StatusEntry("Game process", "Running", StatusLevel.Ok),
             false => new StatusEntry("Game process", "Not running", StatusLevel.Warning),
@@ -106,7 +118,9 @@ public sealed class SettingsToolsViewModel : ViewModelBase
         foreach (var file in s_clientFiles)
             if (File.Exists(file)) cached++;
 
-        Status.Add(new StatusEntry("Client downloads", cached is 0 ? "Nothing cached yet" : $"{cached} cached DLL(s)", cached is 0 ? StatusLevel.Warning : StatusLevel.Ok));
+        entries.Add(new StatusEntry("Client downloads", cached is 0 ? "Nothing cached yet" : $"{cached} cached DLL(s)", cached is 0 ? StatusLevel.Warning : StatusLevel.Ok));
+
+        return entries;
     }
 
     static T? Probe<T>(Func<T> probe) where T : struct

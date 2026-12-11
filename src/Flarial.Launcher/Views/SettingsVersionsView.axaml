@@ -18,33 +18,34 @@
         </Border>
 
         <Grid Grid.Row="2">
-            <ScrollViewer VerticalScrollBarVisibility="Visible" IsDeferredScrollingEnabled="True" Background="Transparent">
-                <VisualLayerManager>
-                    <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
-                        <ItemsControl ItemsSource="{Binding Versions}"
-                                      Background="Transparent"
-                                      IsEnabled="{Binding !IsInstalling}">
-                            <ItemsControl.Template>
-                                <ControlTemplate>
+            <VisualLayerManager>
+                <spotlightDecorator:SpotlightDecorator SpotlightColor="#9f9f9f" SpotlightRadius="120">
+                    <!-- The scroll viewer sits inside the template so the panel can virtualise: only visible rows are built. -->
+                    <ItemsControl ItemsSource="{Binding FilteredVersions}"
+                                  Background="Transparent"
+                                  IsEnabled="{Binding !IsInstalling}">
+                        <ItemsControl.Template>
+                            <ControlTemplate>
+                                <ScrollViewer VerticalScrollBarVisibility="Visible" Background="Transparent">
                                     <ItemsPresenter Name="PART_ItemsPresenter"
                                                     Margin="0,0,10,12"
                                                     ItemsPanel="{TemplateBinding ItemsPanel}"/>
-                                </ControlTemplate>
-                            </ItemsControl.Template>
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="0"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:VersionItemViewModel">
-                                    <views:VersionItemView Margin="0,0,0,10" IsVisible="{Binding IsVisibleInList}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </spotlightDecorator:SpotlightDecorator>
-                </VisualLayerManager>
-            </ScrollViewer>
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:VersionItemViewModel">
+                                <views:VersionItemView Margin="0,0,0,10"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </spotlightDecorator:SpotlightDecorator>
+            </VisualLayerManager>
 
             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7" FontSize="15"
                        Text="No versions match your search."

@@ -23,6 +23,7 @@ public sealed partial class MainWindow : Window
     readonly List<IDisposable> _subscriptions = [];
 
     int _pageIndex;
+    (PageTransitions Page, Panel Host)[] _hosts = [];
     readonly (RadioButton Button, PageTransitions Page)[] _navigation;
 
     public MainWindow()
@@ -43,6 +44,17 @@ public sealed partial class MainWindow : Window
         ];
 
         PageHost.RenderTransform = new TranslateTransform();
+        _hosts =
+        [
+            (PageTransitions.HomePage, HostHome),
+            (PageTransitions.VersionsPage, HostVersions),
+            (PageTransitions.GeneralPage, HostGeneral),
+            (PageTransitions.LaunchPage, HostLaunch),
+            (PageTransitions.AppearancePage, HostAppearance),
+            (PageTransitions.NetworkPage, HostNetwork),
+            (PageTransitions.ToolsPage, HostTools),
+        ];
+
         ToolTipLayerInstance = ToolTipLayer;
         WindowDecorations = WindowDecorations.None;
         //ExtendClientAreaToDecorationsHint = true;
@@ -73,6 +85,40 @@ public sealed partial class MainWindow : Window
         });
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        // The start page must exist before the first frame; every other page is built when it is first opened.
+        EnsurePage(PageTransitions.HomePage);
+    }
+
+    // Built once and then kept alive: a page is never torn down while its bindings can still change.
+    void EnsurePage(PageTransitions page)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
+        foreach (var (target, host) in _hosts)
+        {
+            if (target != page || host.Children.Count > 0) continue;
+
+            var settings = viewModel.SettingsViewModel;
+            Control view = page switch
+            {
+                PageTransitions.VersionsPage => new SettingsVersionsView { DataContext = settings.SettingsVersionsViewModel },
+                PageTransitions.GeneralPage => new SettingsGeneralView { DataContext = settings.SettingsGeneralViewModel },
+                PageTransitions.LaunchPage => new SettingsLaunchView { DataContext = settings.SettingsLaunchViewModel },
+                PageTransitions.AppearancePage => new SettingsAppearanceView { DataContext = settings.SettingsAppearanceViewModel },
+                PageTransitions.NetworkPage => new SettingsNetworkView { DataContext = settings.SettingsNetworkViewModel },
+                PageTransitions.ToolsPage => new SettingsToolsView { DataContext = settings.SettingsToolsViewModel },
+                _ => new HomeView { DataContext = viewModel.HomeViewModel },
+            };
+
+            host.Children.Add(view);
+            return;
+        }
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         // A replaced window must stop reacting to launcher-wide messages.
@@ -90,6 +136,8 @@ public sealed partial class MainWindow : Window
 
     void OnPageChanged(PageTransitions page)
     {
+        EnsurePage(page);
+
         // Keeps the sidebar highlight correct when a page is opened from somewhere other than the sidebar.
         var index = 0;
         for (var i = 0; i < _navigation.Length; i++)

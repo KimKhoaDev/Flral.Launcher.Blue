@@ -90,6 +90,7 @@ public sealed class SpotlightDecorator : Decorator
             change.Property == SpotlightOpacityProperty)
         {
             _adorner?.InvalidateVisual();
+            if (change.Property == SpotlightOpacityProperty) _adorner?.Wake();
         }
     }
 
@@ -97,6 +98,8 @@ public sealed class SpotlightDecorator : Decorator
     {
         private readonly SpotlightDecorator _host;
         private SKRuntimeEffect? _effect;
+        private static SKRuntimeEffect? s_effect;
+        private bool _frameRequested;
         private Point _mousePosition;
         private RenderTargetBitmap? _buffer;
         private bool _isActive;
@@ -157,8 +160,8 @@ public sealed class SpotlightDecorator : Decorator
                     return c2 + half4(light * spotIntensity * finalIntensity * uOpacity * 0.7, 0);
                 }";
 
-            _effect = SKRuntimeEffect.CreateShader(shaderCode, out string error);
-            if (_effect == null) throw new Exception(error);
+            // The shader is identical for every decorator, so it is compiled once per process.
+            _effect = s_effect ??= CreateEffect(shaderCode);
 
             // 3. Logic: Trigger Fades on Input
             _host.PointerMoved += (s, e) =>
@@ -168,6 +171,7 @@ public sealed class SpotlightDecorator : Decorator
                 _host.SpotlightOpacity = 1.0;
                 _isActive = true;
                 InvalidateVisual();
+                RequestFrame();
             };
 
             _host.PointerEntered += (s, e) =>
@@ -175,6 +179,7 @@ public sealed class SpotlightDecorator : Decorator
                 // Trigger Fade In
                 _host.SpotlightOpacity = 1.0;
                 _isActive = true;
+                RequestFrame();
             };
 
             _host.PointerExited += (s, e) =>
@@ -184,30 +189,39 @@ public sealed class SpotlightDecorator : Decorator
                 // This lets the light fade out right where the mouse left.
                 _host.SpotlightOpacity = 0.0;
                 _isActive = false;
+                RequestFrame();
             };
         }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        private static SKRuntimeEffect CreateEffect(string code) =>
+            SKRuntimeEffect.CreateShader(code, out string error) ?? throw new Exception(error);
+
+        /// <summary>Called when the fade value changes so the fade-out keeps drawing until it is finished.</summary>
+        internal void Wake() => RequestFrame();
+
+        private void RequestFrame()
         {
-            base.OnAttachedToVisualTree(e);
-            // Subscribe to render events to catch visual changes
+            if (_frameRequested) return;
+
             var topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel != null)
-            {
-                topLevel.RequestAnimationFrame(OnAnimationFrame);
-            }
+            if (topLevel is null) return;
+
+            _frameRequested = true;
+            topLevel.RequestAnimationFrame(OnAnimationFrame);
         }
 
         private void OnAnimationFrame(TimeSpan time)
         {
-            // Keep requesting frames while active or animating
-            if (!_host._settings.PerformanceMode && (_isActive || _host.SpotlightOpacity > 0.01))
+            _frameRequested = false;
+            if (_host._settings.PerformanceMode) return;
+
+            // Frames are only requested while the glow is following the pointer or fading out.
+            // Previously a frame was requested forever, which kept the whole launcher redrawing while idle.
+            if (_isActive || _host.SpotlightOpacity > 0.01)
             {
                 InvalidateVisual();
+                RequestFrame();
             }
-
-            var topLevel = TopLevel.GetTopLevel(this);
-            topLevel?.RequestAnimationFrame(OnAnimationFrame);
         }
 
         public override void Render(DrawingContext context)
@@ -290,11 +304,13 @@ public sealed class SpotlightDecorator : Decorator
             // Using Rgba8888 based on your feedback that colors were inverted
             var info = new SKImageInfo(_bmp.PixelSize.Width, _bmp.PixelSize.Height, SKColorType.Rgba8888);
 
-            using var pixelMap = new SKPixmap(info, Marshal.AllocHGlobal(info.BytesSize));
-
             try
             {
-                _bmp.CopyPixels(new PixelRect(_bmp.PixelSize), pixelMap.GetPixels(), info.BytesSize, info.RowBytes);
+                // One native buffer is reused for every frame (all draw operations run on the render thread).
+                var pixels = EnsurePixels(info.BytesSize);
+                using var pixelMap = new SKPixmap(info, pixels);
+
+                _bmp.CopyPixels(new PixelRect(_bmp.PixelSize), pixels, info.BytesSize, info.RowBytes);
 
                 using var contentImage = SKImage.FromPixels(pixelMap);
                 using var contentShader = contentImage.ToShader(SKShaderTileMode.Decal, SKShaderTileMode.Decal);
@@ -316,9 +332,21 @@ public sealed class SpotlightDecorator : Decorator
             }
             finally
             {
-                Marshal.FreeHGlobal(pixelMap.GetPixels());
                 canvas.Restore();
             }
+        }
+
+        private static IntPtr s_pixels;
+        private static int s_pixelBytes;
+
+        private static IntPtr EnsurePixels(int bytes)
+        {
+            if (s_pixelBytes >= bytes) return s_pixels;
+
+            if (s_pixels != IntPtr.Zero) Marshal.FreeHGlobal(s_pixels);
+            s_pixels = Marshal.AllocHGlobal(bytes);
+            s_pixelBytes = bytes;
+            return s_pixels;
         }
     }
 }

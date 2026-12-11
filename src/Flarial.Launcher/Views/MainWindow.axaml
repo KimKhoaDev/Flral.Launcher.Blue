@@ -148,29 +148,15 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Every page lives here permanently; navigation only toggles visibility. -->
+                    <!-- Pages are created on their first visit and then kept for good; navigation only toggles visibility. -->
                     <Grid Grid.Row="1" x:Name="PageHost">
-                        <Panel IsVisible="{Binding IsHomePage}">
-                            <views:HomeView DataContext="{Binding HomeViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsVersionsPage}">
-                            <views:SettingsVersionsView DataContext="{Binding SettingsViewModel.SettingsVersionsViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsGeneralPage}">
-                            <views:SettingsGeneralView DataContext="{Binding SettingsViewModel.SettingsGeneralViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsLaunchPage}">
-                            <views:SettingsLaunchView DataContext="{Binding SettingsViewModel.SettingsLaunchViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsAppearancePage}">
-                            <views:SettingsAppearanceView DataContext="{Binding SettingsViewModel.SettingsAppearanceViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsNetworkPage}">
-                            <views:SettingsNetworkView DataContext="{Binding SettingsViewModel.SettingsNetworkViewModel}"/>
-                        </Panel>
-                        <Panel IsVisible="{Binding IsToolsPage}">
-                            <views:SettingsToolsView DataContext="{Binding SettingsViewModel.SettingsToolsViewModel}"/>
-                        </Panel>
+                        <Panel x:Name="HostHome" IsVisible="{Binding IsHomePage}"/>
+                        <Panel x:Name="HostVersions" IsVisible="{Binding IsVersionsPage}"/>
+                        <Panel x:Name="HostGeneral" IsVisible="{Binding IsGeneralPage}"/>
+                        <Panel x:Name="HostLaunch" IsVisible="{Binding IsLaunchPage}"/>
+                        <Panel x:Name="HostAppearance" IsVisible="{Binding IsAppearancePage}"/>
+                        <Panel x:Name="HostNetwork" IsVisible="{Binding IsNetworkPage}"/>
+                        <Panel x:Name="HostTools" IsVisible="{Binding IsToolsPage}"/>
                     </Grid>
                 </Grid>
             </Grid>

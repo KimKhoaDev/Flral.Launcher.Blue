@@ -18,9 +18,8 @@
                 BorderBrush="{StaticResource BackgroundBorderColor}"
                 BorderThickness="{StaticResource ButtonBorderThickness}">
             <Grid>
-                <Image IsHitTestVisible="False" Stretch="UniformToFill" Opacity="0.8"
-                       IsVisible="{Binding ShowBackgroundArt}"
-                       Source="/Resources/background.webp"/>
+                <Image x:Name="HeroImage" IsHitTestVisible="False" Stretch="UniformToFill" Opacity="0.8"
+                       IsVisible="{Binding ShowBackgroundArt}"/>
 
                 <Border IsHitTestVisible="False">
                     <Border.Background>

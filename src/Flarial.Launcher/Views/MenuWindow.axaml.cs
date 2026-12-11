@@ -147,6 +147,11 @@ public sealed partial class MenuWindow : Window
         }
     }
 
+    static void Ensure(Panel host, Func<Control> create)
+    {
+        if (host.Children.Count is 0) host.Children.Add(create());
+    }
+
     void ShowPage(string page)
     {
         PageGeneral.IsVisible = page is "General";
@@ -157,6 +162,17 @@ public sealed partial class MenuWindow : Window
         PageTools.IsVisible = page is "Tools";
 
         if (DataContext is not MainWindowViewModel { SettingsViewModel: { } settings }) return;
+
+        // Pages are built the first time they are shown, then kept.
+        switch (page)
+        {
+            case "General": Ensure(PageGeneral, () => new SettingsGeneralView { DataContext = settings.SettingsGeneralViewModel }); break;
+            case "Launch": Ensure(PageLaunch, () => new SettingsLaunchView { DataContext = settings.SettingsLaunchViewModel }); break;
+            case "Appearance": Ensure(PageAppearance, () => new SettingsAppearanceView { DataContext = settings.SettingsAppearanceViewModel }); break;
+            case "Network": Ensure(PageNetwork, () => new SettingsNetworkView { DataContext = settings.SettingsNetworkViewModel }); break;
+            case "Versions": Ensure(PageVersions, () => new SettingsVersionsView { DataContext = settings.SettingsVersionsViewModel }); break;
+            case "Tools": Ensure(PageTools, () => new SettingsToolsView { DataContext = settings.SettingsToolsViewModel }); break;
+        }
 
         if (page is "Versions") settings.SettingsVersionsViewModel.RefreshFilter();
         else if (page is "Tools") settings.SettingsToolsViewModel.RefreshStatus();
