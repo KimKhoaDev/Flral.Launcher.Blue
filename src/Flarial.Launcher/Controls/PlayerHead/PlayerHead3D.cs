@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 
 namespace Flarial.Launcher.Controls.PlayerHead;
@@ -68,7 +69,7 @@ public sealed class PlayerHead3D : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsEffectivelyVisibleProperty) UpdateTimer();
+        if (change.Property.Name == nameof(IsEffectivelyVisible)) UpdateTimer();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -103,6 +104,8 @@ public sealed class PlayerHead3D : Control
 
     void OnTick(object? sender, EventArgs e)
     {
+        if (!IsEffectivelyVisible) { _lastTick = DateTime.UtcNow; return; }
+
         var now = DateTime.UtcNow;
         var dt = Math.Min((now - _lastTick).TotalSeconds, 0.1);
         _lastTick = now;
